@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[1] / "records/WI-028"
+ROOT = Path(__file__).resolve().parent / "fixtures/count"
 
 
 class Reference(unittest.TestCase):
