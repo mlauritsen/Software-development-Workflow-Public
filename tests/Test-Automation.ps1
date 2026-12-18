@@ -27,7 +27,7 @@ function Invoke-Script([string]$Path, [string[]]$Parameters) {
 function New-Fixture {
     $destination = Join-Path $scratch ([Guid]::NewGuid().ToString('N'))
     $null = New-Item -ItemType Directory -Path $destination
-    foreach ($entry in @('README.md', 'CHANGELOG.md', 'AGENTS.md', 'CONTRIBUTING.md', '.gitignore', '.gitattributes', 'requirements-robot.txt', 'workflow-package.json', 'docs', 'templates', 'examples', 'records', '.github', 'scripts', 'tests', 'roles', 'skills', 'third_party')) {
+    foreach ($entry in @('README.md', 'LICENSE', 'CHANGELOG.md', 'AGENTS.md', 'CONTRIBUTING.md', '.gitignore', '.gitattributes', 'requirements-robot.txt', 'workflow-package.json', 'docs', 'templates', 'examples', 'records', '.github', 'scripts', 'tests', 'roles', 'skills', 'third_party')) {
         Copy-Item -LiteralPath (Join-Path $root $entry) -Destination $destination -Recurse -Force
     }
     return $destination

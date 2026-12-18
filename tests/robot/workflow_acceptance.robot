@@ -384,7 +384,7 @@ Create An Isolated Workflow Repository
     Set Test Variable    ${FIXTURE}    ${fixture}
     Directory Should Not Exist    ${FIXTURE}
     Create Directory    ${FIXTURE}
-    FOR    ${name}    IN    README.md    CHANGELOG.md    AGENTS.md    CONTRIBUTING.md    .gitignore    .gitattributes    requirements-robot.txt    workflow-package.json
+    FOR    ${name}    IN    README.md    LICENSE    CHANGELOG.md    AGENTS.md    CONTRIBUTING.md    .gitignore    .gitattributes    requirements-robot.txt    workflow-package.json
         Copy File    ${ROOT}/${name}    ${FIXTURE}/${name}
     END
     FOR    ${name}    IN    docs    templates    examples    records    .github    scripts    tests    roles    skills    third_party
