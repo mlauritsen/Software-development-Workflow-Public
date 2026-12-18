@@ -1,6 +1,7 @@
 # Package bytes must be identical on every checkout.
 .gitattributes text eol=lf
 AGENTS.md text eol=lf
+LICENSE text eol=lf
 workflow-package.json text eol=lf
 requirements-robot.txt text eol=lf
 scripts/** text eol=lf
