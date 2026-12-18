@@ -12,7 +12,7 @@ from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (".gitattributes", "AGENTS.md", "workflow-package.json", "requirements-robot.txt",
-         "CHANGELOG.md", "scripts", "roles", "templates", "docs", "skills", "third_party")
+         "LICENSE", "CHANGELOG.md", "scripts", "roles", "templates", "docs", "skills", "third_party")
 
 
 def git(*args):

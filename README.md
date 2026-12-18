@@ -108,3 +108,9 @@ if ($review.revision -and $review.revision -ceq (git rev-parse HEAD)) {
 ```
 
 Snapshots cover only the item's latest matching commit and can become outdated. Recheck current review and protection directly before merging. Release remains unchecked or pending even after approval. No local report grants authorization.
+
+## License
+
+The workflow toolkit is available under the [MIT License](LICENSE).
+
+The bundled [pstack snapshot](docs/13-pstack-integration.md) is copyright (c) 2026 Lauren Tan and retains its [own MIT license](third_party/pstack/LICENSE). Keep both notices when redistributing the complete toolkit.
