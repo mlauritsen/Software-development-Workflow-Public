@@ -1,0 +1,12 @@
+{
+  "rules": [
+    {
+      "id": "project.powershell.require-certificate-validation",
+      "languages": ["generic"],
+      "paths": { "include": ["*.ps1", "*.psm1"] },
+      "message": "Keep certificate verification enabled for web requests.",
+      "severity": "ERROR",
+      "pattern-regex": "(?i)-(SkipCertificateCheck)\\b"
+    }
+  ]
+}

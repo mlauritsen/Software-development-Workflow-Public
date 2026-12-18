@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "stageId": "REPLACE_FROM_BRIEF",
+  "roleId": "REPLACE_FROM_BRIEF",
+  "actorId": "ACTUAL_AGENT_OR_SESSION_ID",
+  "inputFingerprint": "REPLACE_FROM_BRIEF",
+  "disposition": "blocked",
+  "summary": "",
+  "assumptions": [],
+  "findings": [],
+  "artifactPaths": [],
+  "checks": []
+}

@@ -1,0 +1,16 @@
+# Package bytes must be identical on every checkout.
+.gitattributes text eol=lf
+AGENTS.md text eol=lf
+workflow-package.json text eol=lf
+requirements-robot.txt text eol=lf
+scripts/** text eol=lf
+roles/** text eol=lf
+templates/** text eol=lf
+docs/** text eol=lf
+skills/** text eol=lf
+tests/** text eol=lf
+third_party/pstack.lock.json text eol=lf
+third_party/pstack/** -text
+**/ai-workflow/inputs/** -text
+**/ai-workflow/history/** -text
+records/** -text

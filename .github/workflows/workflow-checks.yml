@@ -1,0 +1,245 @@
+name: Workflow kit checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Review updates supersede older checks on the same ref. Keep every other run independent.
+concurrency:
+  group: >-
+    ${{ github.workflow }}-${{ github.event_name }}-${{ github.run_attempt == 1 &&
+    (github.event_name == 'pull_request' ||
+    (github.event_name == 'push' && github.ref_type == 'branch' &&
+    github.ref_name != github.event.repository.default_branch)) &&
+    github.ref || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  workflow-status:
+    needs: workflow-integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Retrieve synthetic Windows checkpoint
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: paused-fixture
+          path: ${{ runner.temp }}/recovery
+      - name: Run offline adapter and dashboard tests
+        env:
+          WORKFLOW_RECOVERY_FIXTURE: ${{ runner.temp }}/recovery/paused.zip
+        run: |
+          command -v ssh-keygen
+          python -B -m unittest discover -s tests -p 'test_*.py'
+          pwsh -NoProfile -File tests/Test-ProjectCI.ps1
+          pwsh -NoProfile -File tests/Test-WorkflowHistory.ps1
+          pwsh -NoProfile -File tests/Test-Remediation.ps1
+          pwsh -NoProfile -File tests/Test-WorkflowReview.ps1
+          pwsh -NoProfile -File tests/Test-BranchProtection.ps1
+          pwsh -NoProfile -File tests/Test-ReviewCycle.ps1
+          pwsh -NoProfile -File tests/Test-RoleQueue.ps1
+          pwsh -NoProfile -File tests/Test-EnvironmentAdapter.ps1
+          pwsh -NoProfile -File tests/Test-DispatchBudget.ps1
+          pwsh -NoProfile -File tests/Test-CompiledGate.ps1
+          pwsh -NoProfile -File tests/Test-ActionPins.ps1
+          for suite in tests/operations/Test-*.ps1; do
+            pwsh -NoProfile -File "$suite"
+          done
+      - name: Retain simulated lifecycle trace and stock ledger test evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stock-ledger
+          path: .workflow-evidence/stock/
+          if-no-files-found: warn
+      - name: Prepare reviewed template replacements on dependency drift
+        if: always()
+        id: pins
+        shell: pwsh
+        run: ./scripts/Sync-WorkflowPins.ps1 -ProposalDirectory "$env:RUNNER_TEMP/template-pins"
+      - name: Retain proposed templates without writing to the PR
+        if: always() && steps.pins.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: template-pins
+          path: ${{ runner.temp }}/template-pins/
+          if-no-files-found: ignore
+      - name: Exercise generated pipelines with real toolchains
+        run: python -B tests/stack_smoke.py
+      - name: Preserve project smoke reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stack-smoke
+          path: .workflow-evidence/stack-smoke/
+          if-no-files-found: warn
+      - name: Build versioned installation candidate
+        run: python -B scripts/package_workflow.py build "$RUNNER_TEMP/kit"
+      - name: Retain toolkit candidate and checksum
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: workflow-kit
+          path: ${{ runner.temp }}/kit/
+          if-no-files-found: error
+      - name: Report local records and work item history
+        if: always()
+        run: python -B scripts/workflow_status.py . >> "$GITHUB_STEP_SUMMARY"
+
+  work-item-commits:
+    if: github.event.deleted != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Validate introduced commits against their own trees
+        shell: pwsh
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '0000000000000000000000000000000000000000' }}
+        run: |
+          $options = @{ Head = $env:HEAD_SHA; Base = $env:BASE_SHA }
+          ./scripts/Test-WorkItemCommit.ps1 @options | Format-Table -AutoSize
+
+  workflow-integrity:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate workflow files and Markdown links
+        shell: powershell
+        run: ./scripts/Test-Workflow.ps1
+      - name: Pause a synthetic dispatch on Windows
+        shell: pwsh
+        run: ./tests/Test-RoleQueue.ps1 -SaveCheckpoint "$env:RUNNER_TEMP/paused.zip"
+      - name: Transfer synthetic checkpoint to Linux
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: paused-fixture
+          path: ${{ runner.temp }}/paused.zip
+          retention-days: 1
+          if-no-files-found: error
+
+  automation-tests:
+    name: automation (${{ matrix.os }}, ${{ matrix.shell }})
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            shell: powershell
+          - os: windows-latest
+            shell: pwsh
+          - os: ubuntu-latest
+            shell: pwsh
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the kit and record evidence
+        run: ./scripts/Invoke-Verification.ps1 -ReportPath .workflow-evidence/verification.json
+      - name: Check package identity across checkout settings
+        run: |
+          if ($PSVersionTable.PSEdition -eq 'Desktop') { ./tests/Test-Portability.ps1 -CompareShell pwsh }
+          else { ./tests/Test-Portability.ps1 }
+      - name: Preserve verification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verification-${{ matrix.os }}-${{ matrix.shell }}
+          path: .workflow-evidence/verification.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+
+  robot-acceptance:
+    name: robot (${{ matrix.os }}, ${{ matrix.shell }})
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            shell: powershell
+          - os: windows-latest
+            shell: pwsh
+          - os: ubuntu-latest
+            shell: pwsh
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements-robot.txt
+      - name: Install Robot Framework
+        run: python -m pip install -r requirements-robot.txt
+      - name: Run Gherkin-style integration and validation scenarios
+        run: python -m robot --variable "POWERSHELL_EXE:${{ matrix.shell }}" --outputdir .workflow-evidence/robot tests/robot
+      - name: Preserve Robot results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: robot-${{ matrix.os }}-${{ matrix.shell }}
+          path: .workflow-evidence/robot/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+
+  quality:
+    name: quality (${{ matrix.check }})
+    runs-on: windows-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [Analyze, Format, Unit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify and extract pinned tools
+        shell: powershell
+        run: ./scripts/Install-QualityTools.ps1 -Check ${{ matrix.check }}
+      - name: Run quality check
+        shell: powershell
+        run: ./scripts/Invoke-Quality.ps1 -Check ${{ matrix.check }} -ReportDirectory .workflow-evidence/quality
+      - name: Retain diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quality-${{ matrix.check }}
+          path: .workflow-evidence/quality/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30

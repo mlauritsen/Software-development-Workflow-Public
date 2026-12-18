@@ -1,0 +1,20 @@
+# Local editor and operating-system state
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Local secrets; add stack-specific rules when selecting the toolchain.
+.env
+.env.*
+!.env.example
+
+# Scratch validation data
+.workflow-check-temp/
+.workflow-evidence/
+.venv-robot/
+.venv/
+
+# Transient role-workflow coordination files; preserve state, inputs, and history.
+**/ai-workflow/workflow.lock
+**/ai-workflow/*.tmp

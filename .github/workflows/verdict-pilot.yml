@@ -1,0 +1,40 @@
+name: Verdict pilot
+on:
+  push:
+    paths:
+      - 'examples/verdict-pilot/candidate.bundle'
+      - 'examples/verdict-pilot/revision.txt'
+      - '.github/workflows/verdict-pilot.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pilot-security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Scan the exact independent pilot revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          candidate=examples/verdict-pilot
+          expected=$(cat "$candidate/revision.txt")
+          [[ "$expected" =~ ^[0-9a-f]{40}$ ]]
+          git clone --quiet --branch pilot "$candidate/candidate.bundle" "$RUNNER_TEMP/pilot"
+          cd "$RUNNER_TEMP/pilot"
+          test "$(git rev-parse HEAD)" = "$expected"
+          cmp .devsecops/scan.py "$GITHUB_WORKSPACE/templates/devsecops/scan.py"
+          GITHUB_SHA="$expected" python3 -B .devsecops/scan.py --out "$RUNNER_TEMP/pilot-security"
+      - name: Keep the pilot scan separate from toolkit evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verdict-pilot-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pilot-security/
+          if-no-files-found: error
+          retention-days: 14

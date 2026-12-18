@@ -1,0 +1,378 @@
+{
+    "schemaVersion":  1,
+    "repository":  "https://github.com/cursor/plugins",
+    "revision":  "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb",
+    "sourceDirectory":  "pstack",
+    "archiveSha256":  "9B976CA8802495A748C311E643FFE32DBF573815DE5027DFE49AAE5130CCD0D9",
+    "license":  "MIT",
+    "files":  [
+                  {
+                      "path":  "agents/comment-sicko.md",
+                      "sha256":  "0FB37221AB2A9159714D38F1528898E82B9758B5750F244BBE2E575BB593A1DE"
+                  },
+                  {
+                      "path":  "agents/poteto-agent.md",
+                      "sha256":  "369065B46C217A5898CB1A400652C3399449252F4D5DBF8937EB8D4922D3CF6B"
+                  },
+                  {
+                      "path":  "LICENSE",
+                      "sha256":  "BC957CA6BEE02792566A1A028D105E02E247C6E77CF057061674273DA77B200E"
+                  },
+                  {
+                      "path":  "skills/architect/SKILL.md",
+                      "sha256":  "AEA83D7AA109EB73402182701B14C289844663AD9C8F959FEDBEF2DF66787CE0"
+                  },
+                  {
+                      "path":  "skills/arena/SKILL.md",
+                      "sha256":  "24366948A9546DCB7DFC15A5CF7A4571EDD917A8C1EFEF060B458A0FAD608053"
+                  },
+                  {
+                      "path":  "skills/benchmark-checklist/SKILL.md",
+                      "sha256":  "5EFD79495E3EEBF3B53814861330FE812458212958F8F009492E866C329161F6"
+                  },
+                  {
+                      "path":  "skills/blast-radius/SKILL.md",
+                      "sha256":  "4248D03E22365207D2E5F90C9542720F80A88A6B42FD542EF88DDE3CF9F9223F"
+                  },
+                  {
+                      "path":  "skills/correct/SKILL.md",
+                      "sha256":  "E347045D00C967A0B831EF883CC6AC79D21329AA10B5968637DF95DE7FEBF0BA"
+                  },
+                  {
+                      "path":  "skills/create-verification-skill/references/feature-map-example/create-note.md",
+                      "sha256":  "644A44C74F35D38C2FEB7CD05A0121FDEBBB623E8DC376C185B565A581D1CCF7"
+                  },
+                  {
+                      "path":  "skills/create-verification-skill/references/feature-map-example/README.md",
+                      "sha256":  "CB7BD782CF89968A4BA3D58A5151DB837430DB92D19A6F52A906973B77B516BA"
+                  },
+                  {
+                      "path":  "skills/create-verification-skill/references/feature-map-example/search.md",
+                      "sha256":  "6E87B9E7F2791A7776BA1BB83F371CD285C306C67F19D245CC4DD6CA3015C823"
+                  },
+                  {
+                      "path":  "skills/create-verification-skill/SKILL.md",
+                      "sha256":  "D353973547BF8AD8977ECA645F4CD4FEAED0D32F4B43D1448F906B0A76C4D694"
+                  },
+                  {
+                      "path":  "skills/how/SKILL.md",
+                      "sha256":  "23D5CC79A449B9838242E7AF5563AA8A4F0417BAB136BBCC054B4BEBC7284680"
+                  },
+                  {
+                      "path":  "skills/interrogate/SKILL.md",
+                      "sha256":  "3F3C2E9B8CF6B180DBA9F32A4AFF85E5691B09805232468E37A0BA45437A9984"
+                  },
+                  {
+                      "path":  "skills/in-your-own-words/SKILL.md",
+                      "sha256":  "FA8BA74E27D7BE371DC270EC78BBF816411477D0DFAB185356C861AC8DD413AD"
+                  },
+                  {
+                      "path":  "skills/maintain-verification-skill/SKILL.md",
+                      "sha256":  "515C0EAA054B3F6BE1B1FB06F2C2F173C80FDDB58BBCAC57576F89C479BC68E8"
+                  },
+                  {
+                      "path":  "skills/no-comments/SKILL.md",
+                      "sha256":  "054A46F2662C725ADD02D9E0440D8DCB4351F3BD0AFCF797ACC22A501B527B54"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/authoring-a-skill.md",
+                      "sha256":  "F6A13A445C360B48D6CD72780AC01955F45B82826476EFE0E67C7559329407AA"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/autonomous-run.md",
+                      "sha256":  "613C7B3079779ECFA27E1FB41A082711B5A1207E720B87F75C3AAA9B25AAC480"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/autopilot-full.md",
+                      "sha256":  "2A8856B7E11590F6FABA87C11520E0A20F46C78DBFDAAC5ECEAB48EA308BF787"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/autopilot-stack.md",
+                      "sha256":  "3DC6961DF12A74A917571C21DE482B42939B728CB4879D1852C51FD9FBABD152"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/babysit.md",
+                      "sha256":  "06FED1FA997C8899D7365FB0F21C0177084FCB8D0561841D2ECA753660F63A85"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/bug-fix.md",
+                      "sha256":  "EEF68686EA0128D36979C39CE88F5CD5C248EB4E58F1CA3229692B9902961170"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/eval.md",
+                      "sha256":  "196940939BF05151705705E333EF73E12BEABE8C362F4A4593AA69FE6705CB9F"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/feature.md",
+                      "sha256":  "BEB7B527049EAB12052DEAC8A32E6EE7F6CF26E7EBFFB3C3F5D6CEAD1EC7DF7E"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/hillclimb.md",
+                      "sha256":  "A1D71E026D648991646533539939641F33508D5A02340F5041482DDD58116216"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/investigation.md",
+                      "sha256":  "1009FDB6596A9C06CB93E224EC86BFB60226F2C603474C968A4F2C2983E96A69"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/multi-phase-plan.md",
+                      "sha256":  "98E0ED1ACC5410FD23ED52CC399346C7C3F83F9F6F7068F8CC52D95FF84AB653"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/opening-a-pr.md",
+                      "sha256":  "A14CF04833CD6A3EB899FB8814759C937294D0FAA3DA1EF09D568F45002026B4"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/pause-safely.md",
+                      "sha256":  "77968CFE5F4A71A8CD33E0AE8FFCDBD88DD693A212C240457773E6C40C96C21D"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/perf-issue.md",
+                      "sha256":  "0EB3130E34798CDC0971EB1B3582856CB81023CCAB0ABEB64301458660BE15A1"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/prototype.md",
+                      "sha256":  "7AA1F52C691C3D46D5AFC527B23F90977FCE869CE33573C73C81A4C7F0CDE962"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/refactoring.md",
+                      "sha256":  "F11FF3C3FF0EA09D3CE2DB0A3C11BE3A3C11C279C04B83324723D0E0F984755B"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/runtime-forensics.md",
+                      "sha256":  "79634D9BBC1A6FEF3FA5C852C1C723D525F7FAB45568E9637121E4AFC058405F"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/session-pickup.md",
+                      "sha256":  "15A6B61EEB89E2DD66AB8254F7C6807694A06EB103342983A7620F10C942ECF9"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/shipping.md",
+                      "sha256":  "486A6211859EEACFC9A85C7A9D2632B7DDDECAD189A6B2551212EF274EF1D85C"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/trace-forensics.md",
+                      "sha256":  "A2D5E20B544835755407B9BDD945E2B595D2E5F826B44C438CBADF92E7EFD797"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/visual-parity.md",
+                      "sha256":  "950CA51999A6454C98EEE6BCBC3D1BBE501A4E3A5D5439B6F6DDC378991B256C"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/playbooks/worktree-cleanup.md",
+                      "sha256":  "2D4D3DCC9E4DDFF4770C5F2A254C7915E6BBED968861CFA0C3C45BD04F99B3A5"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/references/bugbot-triage.md",
+                      "sha256":  "B2D146C770D8D3593E1EF3D77B668039B8E1F78093EA1A86F1D45D7F99614309"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/scripts/bootstrap.ts",
+                      "sha256":  "CCD2ED08FD9DA9D0D942E5F2491CFC74BB92D8A08FA51755E0DA1AC8DE287361"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/scripts/bun.lock",
+                      "sha256":  "667D9CF7222E9AAE3FA42A4BE383E657784216E9DF115DA02227FBC5AC7BBE46"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/scripts/package.json",
+                      "sha256":  "0B7AA62EDC524BF9D3F735B17F10AB7FEA22797B80B7EDC4A91620A570332D13"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/scripts/watch-pr/cli.test.ts",
+                      "sha256":  "A35592B4C6DA96CAF8D47987E9CD503FAB6C7774AB87D11A43F24B4B5DF2A9D1"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/scripts/watch-pr/cli.ts",
+                      "sha256":  "89C08863089181A232BE782C4B2ED90A1552F44AEECB0DCB7AAC2C623620E680"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/scripts/watch-pr/fakes.test-helper.ts",
+                      "sha256":  "CF0C5EE61B4A73444C1B775CFB6C81A40D312E055DD21A1F5EAE6276E54DE13F"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/scripts/watch-pr/github.test.ts",
+                      "sha256":  "9D9F644388F3516364D47F5EB96C1F977DD6F560BD6005B660D90D3B367CF4B9"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/scripts/watch-pr/github.ts",
+                      "sha256":  "7BA193190D488C8CE0982C85234EBEA026E9A595703E99A3C3DF0FCD640DDD18"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/scripts/watch-pr/policy.test.ts",
+                      "sha256":  "7EE38C20ED605F4A255F1F78E5A4BE56B3563FCD8D3D65CFEEA58D44C3F58D53"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/scripts/watch-pr/policy.ts",
+                      "sha256":  "2D4823AEEA788ACAB258EC60EB52E7B9E3A23A6649850AF128D6ADA5C33D7778"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/scripts/watch-pr/render.ts",
+                      "sha256":  "2B709E86628D5B8FDB61F860E60ABABC342B0626C67576305442CF548283A604"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/scripts/watch-pr/tsconfig.json",
+                      "sha256":  "1ECCCC72320B086C63CE3F73C959896FD747363E63553B3B1136296EA4069E45"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/scripts/watch-pr/types.compile.ts",
+                      "sha256":  "621AF4C9A664FBF699A9737EFCCDC248ABB416DF8819C9DC5F824BEAE2B9B1D6"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/scripts/watch-pr/types.ts",
+                      "sha256":  "DAA66C56220BAE084C18CC6D3B0A2C66C0E72206D298E40973B44EE085CE16D2"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/scripts/watch-pr/watch-pr",
+                      "sha256":  "D955603BE6CC0E8B8FFCEC722F635192B2261410B1F2929ABEA94480E47EB5D4"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/scripts/worktree-audit.sh",
+                      "sha256":  "06BE04B38346DED24CE761D373726F98CD9B9737F20EC98214E88B5F08F521B8"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/SKILL.md",
+                      "sha256":  "7AA026DC1FAD7DB0EA1FF39171E6B768EE99D03A7F46D0B9CD38973511251D81"
+                  },
+                  {
+                      "path":  "skills/poteto-mode/worker.md",
+                      "sha256":  "D051060527AB1649FB1E69D1E7D416950264F9955C3DE3635C0D63569F1B90D8"
+                  },
+                  {
+                      "path":  "skills/principle-attack-the-premise/SKILL.md",
+                      "sha256":  "831E916C540F4B6B720B7472AEEA6E6EF93996655E36CC2517221F6F2081B480"
+                  },
+                  {
+                      "path":  "skills/principle-boundary-discipline/SKILL.md",
+                      "sha256":  "C02C26CCA3906BFD57829535F8FA7EE9E00DF037B4DBB24E5F85EC9E12710B48"
+                  },
+                  {
+                      "path":  "skills/principle-build-the-lever/SKILL.md",
+                      "sha256":  "753D81CF9CA2A4E9D1F057429F0C63C9C622E6022DD877EC97EC15F442076AAC"
+                  },
+                  {
+                      "path":  "skills/principle-encode-lessons-in-structure/SKILL.md",
+                      "sha256":  "228963799189F481827D6F28065F278BC2008FFA37030B1234CBD5814D36B9E9"
+                  },
+                  {
+                      "path":  "skills/principle-exhaust-the-design-space/SKILL.md",
+                      "sha256":  "2DE83D99F93F60EC6313455B0BC9AA9F0BFB93DD59F414F403691322DB00D4DB"
+                  },
+                  {
+                      "path":  "skills/principle-experience-first/SKILL.md",
+                      "sha256":  "58903529D733B1C1A7C9CCF127D45EF3C7D0D9F0B81164A4DC6B80EFE6F2912B"
+                  },
+                  {
+                      "path":  "skills/principle-explain-the-number/SKILL.md",
+                      "sha256":  "E6A3F00991F4949CF18A0B5C77DD3126CA4402B8553F88C9C7905E577512676E"
+                  },
+                  {
+                      "path":  "skills/principle-fix-root-causes/SKILL.md",
+                      "sha256":  "79AFD7E67D8951203231F6F1CCFC7B4A1F30D8D6CDB68E92755C80012414DBEB"
+                  },
+                  {
+                      "path":  "skills/principle-foundational-thinking/SKILL.md",
+                      "sha256":  "5C63EECF4B83EA5A99EDA7A95A96CAC0929D2DCE7393D7089C83917BC12CF820"
+                  },
+                  {
+                      "path":  "skills/principle-guard-the-context-window/SKILL.md",
+                      "sha256":  "AF0B9DD70B43628CE4A59A4D332E9D9AD055084E460F430E7A757495C627E81A"
+                  },
+                  {
+                      "path":  "skills/principle-laziness-protocol/SKILL.md",
+                      "sha256":  "1BE6E7A435F26A75A76EB848B9C3D611B9977D0F5822361753244DA25CA3CA45"
+                  },
+                  {
+                      "path":  "skills/principle-make-operations-idempotent/SKILL.md",
+                      "sha256":  "76AD0A99B6FF2A05A159ACCFEEE48412D62F62774EB8D05BBFF26A1F3AA3EAB5"
+                  },
+                  {
+                      "path":  "skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md",
+                      "sha256":  "580AD9BB1A0994ECB924321BA49EFC38A2F85C64E22C76FB133F57A78272A2E6"
+                  },
+                  {
+                      "path":  "skills/principle-minimize-reader-load/SKILL.md",
+                      "sha256":  "22D27DEFFB0A3726858D0D4B02D71ACD4A3EB4D44E218BC89B66E49DC9823937"
+                  },
+                  {
+                      "path":  "skills/principle-model-the-domain/SKILL.md",
+                      "sha256":  "97C6214DC6A18B93177DDA6429185A8640878B36DDEE6EC9400C23A0EB9BE2D8"
+                  },
+                  {
+                      "path":  "skills/principle-never-block-on-the-human/SKILL.md",
+                      "sha256":  "05030A7A083C337676F793881B4E93CD218E8F1DD676529F56E6AC1D3EFB8D1F"
+                  },
+                  {
+                      "path":  "skills/principle-outcome-oriented-execution/SKILL.md",
+                      "sha256":  "10EB91633AA570355BA4BB37088FCADE2B22E498DF7A58EDC749E65BC5A78E2D"
+                  },
+                  {
+                      "path":  "skills/principle-prove-it-works/SKILL.md",
+                      "sha256":  "3D6C482E341974CFCB8D19EBF66FB1D4274D8673AF35E36D3C231A6AA9E03F25"
+                  },
+                  {
+                      "path":  "skills/principle-redesign-from-first-principles/SKILL.md",
+                      "sha256":  "170E0A658783E43FEE8EC5A8C2422A4ABB8F69CEF621DD1819A95910B8207034"
+                  },
+                  {
+                      "path":  "skills/principle-separate-before-serializing-shared-state/SKILL.md",
+                      "sha256":  "2E5625D686B657E0B607C329FD8043BF50261B808239308FE4C6776E2817E95A"
+                  },
+                  {
+                      "path":  "skills/principle-sequence-verifiable-units/SKILL.md",
+                      "sha256":  "AB0CC331CF317C07BB0ED6DD13EE9F618338B36E4E851521977BC5C4A8D429E1"
+                  },
+                  {
+                      "path":  "skills/principle-subtract-before-you-add/SKILL.md",
+                      "sha256":  "8C93BB9D1A7F38E2EF37655D93F0E790FA59903105AF3D500CC8A663EBE45F3F"
+                  },
+                  {
+                      "path":  "skills/principle-test-behavior-not-implementation/SKILL.md",
+                      "sha256":  "42AFC1A2C7176363B6410CFDE06A9FD3E96F5022BA86BDB8DE4838AD65C2442D"
+                  },
+                  {
+                      "path":  "skills/principle-type-system-discipline/SKILL.md",
+                      "sha256":  "9CD1CE345BC9D666C73C64C89C89164217B659AA4C4DDE5600CBBE6F6E775461"
+                  },
+                  {
+                      "path":  "skills/show-me-your-work/references/decision-log-template.tsv",
+                      "sha256":  "6779378006A2F5225E8C06DEB84F1D913FB532041EBBB6E50D94600BFE3F4B76"
+                  },
+                  {
+                      "path":  "skills/show-me-your-work/scripts/log.sh",
+                      "sha256":  "A65A4BC5FB7CDEADBDB7B7FF1CA4682F4D9C42420942B2977CD17B46C4AC338E"
+                  },
+                  {
+                      "path":  "skills/show-me-your-work/SKILL.md",
+                      "sha256":  "EC29326AC20515F2941198205BEC615320A55B21659692E19650530DBF217BDE"
+                  },
+                  {
+                      "path":  "skills/swarm/SKILL.md",
+                      "sha256":  "8558089DF5320E4DDF61126CA3D638404341584C8307DD6D20F8984E5AE3BBD1"
+                  },
+                  {
+                      "path":  "skills/tdd/SKILL.md",
+                      "sha256":  "EEB868E2DFEBEE528D730A67D7B17498FAC4BB85DEC2E38BC5C5176ACA4D5D2F"
+                  },
+                  {
+                      "path":  "skills/technical-writing/SKILL.md",
+                      "sha256":  "0A620885599CDDE5A0A31FA39878144C10F61C894B56BF4A9FF779496E718B14"
+                  },
+                  {
+                      "path":  "skills/typescript-best-practices/references/patterns.md",
+                      "sha256":  "12E70C9419A8B3F5D6A1AB80E272C1F00A43AC0B3BBF72D68199033570E5DE77"
+                  },
+                  {
+                      "path":  "skills/typescript-best-practices/SKILL.md",
+                      "sha256":  "EC1DAC086D3708E5940D45D250C30A37DD953B4E3CB2CA0692F5851D7A039E27"
+                  },
+                  {
+                      "path":  "skills/unslop/SKILL.md",
+                      "sha256":  "2B823FD069E031C1420180BE8E0D4F5E2FD25BF2C428049E5C835C59A489B5E0"
+                  },
+                  {
+                      "path":  "skills/why/SKILL.md",
+                      "sha256":  "6B65B3180F1F1BD3B696D7933DAF900747410C82931D220A3F57A98ADDB1C0FD"
+                  }
+              ]
+}

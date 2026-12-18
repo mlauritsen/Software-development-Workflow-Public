@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "stages": [
+    { "id": "system-definition", "skills": [
+      { "name": "how", "when": "Trace the existing system before defining a change." },
+      { "name": "why", "when": "Recover design rationale from available history; disclose missing history." },
+      { "name": "architect", "when": "Compare interface, type, and module shapes before implementation." }
+    ] },
+    { "id": "safety-analysis", "skills": [
+      { "name": "principle-model-the-domain", "when": "Model operating modes and forbidden transitions; retain domain hazard analysis." },
+      { "name": "principle-boundary-discipline", "when": "Allocate enforceable safety constraints at system boundaries." }
+    ] },
+    { "id": "security-analysis", "skills": [
+      { "name": "how", "when": "Trace trust boundaries and data paths from actual code." },
+      { "name": "principle-boundary-discipline", "when": "Allocate validation and authorization controls; retain the threat model." }
+    ] },
+    { "id": "test-design", "skills": [
+      { "name": "create-verification-skill", "when": "No usable project verification driver exists. Design it now; prove it against a runnable candidate before calling it complete." },
+      { "name": "principle-test-behavior-not-implementation", "when": "Design requirement-based unit and Robot integration/validation cases." }
+    ] },
+    { "id": "devsecops-design", "skills": [
+      { "name": "architect", "when": "Apply to pipeline design within the approved project scope." }
+    ] },
+    { "id": "quality-plan", "skills": [
+      { "name": "principle-prove-it-works", "when": "Audit whether planned evidence exercises the real user surface." },
+      { "name": "technical-writing", "when": "Make assurance criteria and ownership reviewable." }
+    ] },
+    { "id": "configuration-baseline", "skills": [
+      { "name": "show-me-your-work", "when": "Index decisions and the pinned candidate/tool/skill identities in the project." },
+      { "name": "technical-writing", "when": "Prepare the controlled baseline manifest." }
+    ] },
+    { "id": "devsecops-implementation", "skills": [
+      { "name": "tdd", "when": "Apply to pipeline implementation within the approved project scope." }
+    ] },
+    { "id": "software-implementation", "skills": [
+      { "name": "architect", "when": "Implement within the accepted interface design; route material redesign to System Engineering." },
+      { "name": "tdd", "when": "Use the project's required red-green-refactor practice for behavior changes and regression fixes." },
+      { "name": "correct", "when": "An observed recurring mistake needs an enforceable control within the assigned scope." },
+      { "name": "benchmark-checklist", "when": "Measure or report a performance change." }
+    ] },
+    { "id": "test-execution", "skills": [
+      { "name": "maintain-verification-skill", "when": "A project verification driver exists; check source drift and exercise mapped behavior against the candidate." },
+      { "name": "interrogate", "when": "Challenge changed behavior with reproducible negative cases, subject to delegation authorization." },
+      { "name": "benchmark-checklist", "when": "Independently assess a reported performance result." }
+    ] },
+    { "id": "devsecops-verification", "skills": [
+      { "name": "principle-prove-it-works", "when": "Apply to pipeline verification within the approved project scope." }
+    ] },
+    { "id": "safety-review", "skills": [
+      { "name": "principle-prove-it-works", "when": "Assess candidate-specific safety evidence without dropping unproven hazards or assumptions." }
+    ] },
+    { "id": "security-review", "skills": [
+      { "name": "interrogate", "when": "Reproduce security failures in the authorized environment; retain untested threats separately." }
+    ] },
+    { "id": "quality-review", "skills": [
+      { "name": "principle-prove-it-works", "when": "Audit real execution evidence, candidate identity, gaps, and independence; do not take over Test Engineering." },
+      { "name": "technical-writing", "when": "Report nonconformities and outstanding human decisions." }
+    ] },
+    { "id": "configuration-release", "skills": [
+      { "name": "show-me-your-work", "when": "Assemble the release evidence index without merging or deploying." },
+      { "name": "technical-writing", "when": "Write the release dossier for the accountable human." }
+    ] }
+  ],
+  "implementationPlaybooks": ["feature", "bug-fix", "perf-issue", "refactoring"]
+}

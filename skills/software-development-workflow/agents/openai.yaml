@@ -1,0 +1,6 @@
+interface:
+  display_name: "Software Development Workflow"
+  short_description: "Start projects with eight engineering roles"
+  default_prompt: "Use $software-development-workflow to start a new software project in the current workspace."
+policy:
+  allow_implicit_invocation: true
