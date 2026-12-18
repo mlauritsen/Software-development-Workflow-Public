@@ -243,3 +243,51 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
+
+  request-review:
+    needs: [workflow-status, work-item-commits, workflow-integrity, automation-tests, robot-acceptance, quality]
+    if: >-
+      github.event_name == 'push' && github.actor == 'mlauritsen' &&
+      github.repository == 'mlauritsen/Software-development-Workflow-Public' &&
+      (startsWith(github.ref, 'refs/heads/fix/') || startsWith(github.ref, 'refs/heads/feat/'))
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Request human review after CI and enable protected auto-merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # No checkout or execution of branch code in this job.
+          for attempt in {1..30}; do
+            result=$(gh api -X GET "repos/$GH_REPO/actions/workflows/devsecops.yml/runs" \
+              -f event=push -f branch="$GITHUB_REF_NAME" -f head_sha="$GITHUB_SHA" \
+              --jq '.workflow_runs | max_by(.id) | .conclusion // "pending"')
+            case "$result" in
+              success) break ;;
+              pending) sleep 15 ;;
+              *) echo 'Security workflow did not pass.'; exit 1 ;;
+            esac
+          done
+          [[ "$result" == success ]]
+          current=$(gh api "repos/$GH_REPO/git/ref/heads/$GITHUB_REF_NAME" --jq .object.sha)
+          [[ "$current" == "$GITHUB_SHA" ]]
+          [[ "$(gh api "repos/$GH_REPO/branches/main" --jq .protected)" == true ]]
+          [[ "$(gh api "repos/$GH_REPO/compare/main...$GITHUB_SHA" --jq .status)" == ahead ]]
+          number=$(gh pr list --base main --head "$GITHUB_REF_NAME" --state open --json number --jq '.[0].number // empty')
+          if [[ -z "$number" ]]; then
+            number=$(gh api "repos/$GH_REPO/pulls" -f base=main -f head="$GITHUB_REF_NAME" \
+              -f title="Review $GITHUB_REF_NAME" -f body="Push checks passed for $GITHUB_SHA. Human approval required." --jq .number)
+          fi
+          pr=$(gh api "repos/$GH_REPO/pulls/$number")
+          jq -e --arg sha "$GITHUB_SHA" --arg repo "$GH_REPO" \
+            '.user.login == "github-actions[bot]" and .head.repo.full_name == $repo and
+             .head.sha == $sha and .base.ref == "main" and .draft == false' <<< "$pr"
+          gh api "repos/$GH_REPO/pulls/$number/requested_reviewers" -f 'reviewers[]=mlauritsen' --silent
+          gh pr merge "$number" --auto --merge --match-head-commit "$GITHUB_SHA"
