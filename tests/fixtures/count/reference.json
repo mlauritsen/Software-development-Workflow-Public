@@ -1,0 +1,94 @@
+{
+  "stages": [
+    {
+      "stageId": "system-definition",
+      "roleId": "system-engineer",
+      "actorId": "example-1"
+    },
+    {
+      "stageId": "safety-analysis",
+      "roleId": "safety-engineer",
+      "actorId": "example-2"
+    },
+    {
+      "stageId": "security-analysis",
+      "roleId": "security-engineer",
+      "actorId": "example-3"
+    },
+    {
+      "stageId": "test-design",
+      "roleId": "test-engineer",
+      "actorId": "example-4"
+    },
+    {
+      "stageId": "devsecops-design",
+      "roleId": "devsecops-engineer",
+      "actorId": "example-5"
+    },
+    {
+      "stageId": "quality-plan",
+      "roleId": "quality-assurance",
+      "actorId": "example-6"
+    },
+    {
+      "stageId": "configuration-baseline",
+      "roleId": "configuration-manager",
+      "actorId": "example-7"
+    },
+    {
+      "stageId": "devsecops-implementation",
+      "roleId": "devsecops-engineer",
+      "actorId": "example-5"
+    },
+    {
+      "stageId": "software-implementation",
+      "roleId": "software-engineer",
+      "actorId": "example-8"
+    },
+    {
+      "stageId": "test-execution",
+      "roleId": "test-engineer",
+      "actorId": "example-4"
+    },
+    {
+      "stageId": "devsecops-verification",
+      "roleId": "devsecops-engineer",
+      "actorId": "example-5"
+    },
+    {
+      "stageId": "safety-review",
+      "roleId": "safety-engineer",
+      "actorId": "example-2"
+    },
+    {
+      "stageId": "security-review",
+      "roleId": "security-engineer",
+      "actorId": "example-3"
+    },
+    {
+      "stageId": "quality-review",
+      "roleId": "quality-assurance",
+      "actorId": "example-6"
+    },
+    {
+      "stageId": "configuration-release",
+      "roleId": "configuration-manager",
+      "actorId": "example-7"
+    }
+  ],
+  "sources": {
+    ".devsecops/baseline.json": "57c2001204072271db1a80c067746a097aec807fb96c14c78efd63b214b0fb6c",
+    ".devsecops/scan.py": "dbf274bc11dde08c3e79f3eaf77f4ba4e6a8c82667760d025badc7cc0403b207",
+    ".gitignore": "2137aaef9f96fcf8b2a3442ef88c16f54c1f0052ce6cb4922ce4ad9d2fd8bf4f",
+    "ci/verify.ps1": "415e93b4bcda4dc3032ddef282aed72bb8f2c61a65e70e5d20ab18c590bd5bce",
+    "count_args.py": "a0c2bf61dd768eb6d8218dfe2c0a393a74f402eb87ab28a451cd2e65cf9834ae",
+    "records/WI-001/requirements.md": "5697353270dd2797880b1e801df527e485188ee644b593861c054ad1a40cbe08",
+    "records/WI-001/work-item.md": "da87211e221bf9d46eeb927195e0057176d1d136033a70b5dfa8a1fe0243e559",
+    "tests/robot/count.robot": "8696e407980a630d76784410bdb3f664b0f22c42c095dfb9bc440de33723b78b",
+    "tests/test_count_args.py": "f584dd03fab55477a4e64bc74e8751d12cdbbf2599c7ddbbf492d4cdadff79c3"
+  },
+  "validation": {
+    "readyForHumanReview": true,
+    "releaseAuthorized": false
+  }
+}
