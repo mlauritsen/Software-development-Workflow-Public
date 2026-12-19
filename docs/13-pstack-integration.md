@@ -60,6 +60,12 @@ For an upstream upgrade, obtain a specific official commit, inspect the changed 
 
 The existing [user-level installer](12-global-workflow.md) refreshes the thin coordinator skill after verification. Shared pstack assets stay in this toolkit. To stop using this integration for an existing pinned project, restore its matching earlier toolkit package; do not remove files from an active package and pretend its pin still matches.
 
+## Preview an upstream change
+
+Run `python scripts/review_pstack.py` with GitHub CLI to compare the last upstream pstack commit with the pin. For a changed SHA, inspect the upstream diff and obtain the GitHub source ZIP at `https://github.com/cursor/plugins/archive/SHA.zip`. Verify its digest independently before running `python scripts/review_pstack.py --archive candidate.zip --sha256 DIGEST` with Python 3.11+ and pwsh.
+
+The proposed lock covers the existing selection only. The trusted adapter checks both snapshots, including mapped skills, playbooks and hashes. Any license change stops the proposal. Review additions, nested license notices and changed instructions separately. Apply a reviewed candidate on a branch and run the full suites below before merging. The preview neither updates the installation nor executes upstream scripts.
+
 ## Verification scope
 
 The [Robot suite](../tests/robot/workflow_acceptance.robot) exercises readable/hash-matched brief references, source-tampering and missing-file rejection, mapping validation, package/run invalidation, and external-root isolation. The [PowerShell regressions](../tests/Test-Automation.ps1) continue to exercise role boundaries, stale handoffs, and pending human release. These are integration tests of the adapter, not proof of eight actual engineering assessments or a measured improvement in application quality.
