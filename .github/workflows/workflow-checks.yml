@@ -300,5 +300,9 @@ jobs:
           jq -e --arg sha "$GITHUB_SHA" --arg repo "$GH_REPO" \
             '.user.login == "github-actions[bot]" and .head.repo.full_name == $repo and
              .head.sha == $sha and .base.ref == "main" and .draft == false' <<< "$pr"
+          if [[ "$(jq -r .body <<< "$pr")" != "$body" ]]; then
+            # Refresh only the bot-managed summary. Put human review notes in comments.
+            gh api --method PATCH "repos/$GH_REPO/pulls/$number" -f body="$body" --silent
+          fi
           gh api "repos/$GH_REPO/pulls/$number/requested_reviewers" -f 'reviewers[]=mlauritsen' --silent
           gh pr merge "$number" --auto --merge --match-head-commit "$GITHUB_SHA"

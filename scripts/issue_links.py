@@ -13,7 +13,10 @@ def links(subjects):
         if match:
             owner, action, number = match.groups()
             issues[number] = (owner, action)
-    return [f"{owner} refs #{number}" for number, (owner, _) in issues.items()]
+    return [
+        f"{owner} {'Closes' if action == 'done' else 'refs'} #{number}"
+        for number, (owner, action) in issues.items()
+    ]
 
 
 if __name__ == "__main__":

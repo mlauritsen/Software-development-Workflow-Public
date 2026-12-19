@@ -6,4 +6,10 @@ Maintainers remove `needs triage`, assign priority (P1 first), role and risk whe
 
 Use branches like `feat/WI-125-export` or `fix/WI-126-import`. Run `./scripts/New-WorkItem.ps1 -Id WI-125 -Title 'Export results'` with the allocated ID. Link the issue in the record. Commit each item separately.
 
+## Link a change to an issue
+
+End the commit summary with `[refs #42]` for partial work or `[done #42]` to close issue 42 when the PR merges into main. For example, use `feat(WI-125): Export results [done #42]`. The bot reads all non-merge commits introduced by the branch in reverse Git log order. The last explicit marker per issue wins. Unmarked commits do not change links. Use one issue per commit. Avoid GitHub closing keywords in the commit itself.
+
+For owner pushes on feat/ and fix/ branches, the bot refreshes the PR description after successful checks. Keep human notes in comments. For manual PRs, add the issue links yourself.
+
 Review the PR links before approving. Reopen any incorrectly closed issue and document the correction. Merge approval never grants release authority. Adopting projects can still use local records offline.
