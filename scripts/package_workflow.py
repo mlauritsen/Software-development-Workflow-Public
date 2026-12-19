@@ -45,6 +45,30 @@ def vendor_inventory(archive):
                 origin=lock["repository"], files=len(actual))
 
 
+def inventory(package, revision, checksum, version):
+    vendor = vendor_inventory(package)
+    requirement = package.read("requirements-robot.txt").decode().strip()
+    pin = re.fullmatch(r"robotframework==([0-9]+(?:\.[0-9]+)+)", requirement)
+    if not pin:
+        raise ValueError("Update inventory for changed requirements")
+    return {
+        "bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1,
+        "metadata": {"component": {
+            "type": "application", "name": "software-development-workflow", "version": version,
+            "bom-ref": revision, "hashes": [{"alg": "SHA-256", "content": checksum}],
+            "properties": [{"name": "workflow:git:revision", "value": revision}]
+        }},
+        "components": [
+            {"type": "library", "name": vendor["name"], "version": vendor["revision"],
+             "licenses": [{"license": {"id": vendor["license"]}}],
+             "externalReferences": [{"type": "vcs", "url": vendor["origin"]}],
+             "properties": [{"name": "workflow:vendored:files", "value": str(vendor["files"])}]},
+            {"type": "framework", "name": "robotframework", "version": pin[1], "scope": "optional",
+             "purl": "pkg:pypi/robotframework@" + pin[1]}
+        ]
+    }
+
+
 def build(folder):
     revision = git("rev-parse", "HEAD").decode().strip()
     version = json.loads(git("show", revision + ":workflow-package.json"))["version"]
@@ -54,15 +78,20 @@ def build(folder):
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / f"workflow-{version}-{revision}.zip"
     digest = target.with_suffix(".zip.sha256")
+    sbom = target.with_suffix(".cdx.json")
+    if sbom.exists():
+        raise FileExistsError(sbom)
     if digest.exists():
         raise FileExistsError(digest)
     data = git("archive", "--format=zip", revision, "--", *FILES)
     with ZipFile(io.BytesIO(data)) as package:
-        vendor = vendor_inventory(package)
+        report = inventory(package, revision, hashlib.sha256(data).hexdigest(), version)
     with target.open("xb") as output:
         output.write(data)
     with digest.open("x", encoding="ascii") as output:
         output.write(f"{hashlib.sha256(data).hexdigest()}  {target.name}\n")
+    with sbom.open("x", encoding="utf8") as output:
+        json.dump(report, output, indent=2)
     print(target)
 
 
