@@ -14,6 +14,14 @@ For owner pushes on feat/ and fix/ branches, the bot refreshes the PR descriptio
 
 Review the PR links before approving. Reopen any incorrectly closed issue and document the correction. Merge approval never grants release authority. Adopting projects can still use local records offline.
 
+## Refresh approved branches
+
+[Reviewed delivery queue](../.github/workflows/delivery-queue.yml) runs after successful owner review signals and reconciliation, with a half-hour recovery schedule. Run it manually on main to retry. Preview with `python scripts/delivery_queue.py` using authenticated GitHub CLI.
+
+Only same-repository Actions bot PRs on feat/ or fix/ with native auto-merge enabled are candidates. A current approved PR takes priority. Otherwise the oldest behind PR with an owner approval for its current head can receive a merge from main. The job rechecks the queue and pins the expected head. GitHub enforces checks, reviews and merging. No queue job approves a review.
+
+If the queue stops, inspect the selected PR for conflicts, failed checks or a stale approval. [GitHub can require workflow approval](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow) after a bot update. Verify the new head before allowing checks. If GitHub denies an update, use Update branch on the reviewed PR and inspect permissions. Disable the queue workflow to suspend automatic refresh. Existing native auto-merge settings remain independent.
+
 ## Recover missed closures
 
 Pushes to main and merged PR closures wake reconciliation. When bot events are suppressed, successful owner review signals and PR checks also look for a matching merged bot head for up to 40 seconds. The read-only signal job cannot close issues. Both write jobs fetch trusted main again and validate merge parents independently. A six-hour schedule covers late merges and missed events. Run **Reconcile bot merges** on main to check immediately. It examines the last seven days of two-parent bot PR merges carrying this policy. The second parent must match the reviewed head.

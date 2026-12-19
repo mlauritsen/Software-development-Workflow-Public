@@ -1,0 +1,36 @@
+name: Reviewed delivery queue
+on:
+  workflow_run:
+    workflows: [Owner review signal, Reconcile bot merges]
+    types: [completed]
+  schedule:
+    - cron: '12,42 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: reviewed-public-delivery
+  cancel-in-progress: false
+
+jobs:
+  queue:
+    if: >-
+      github.repository == 'mlauritsen/Software-development-Workflow-Public' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - name: Refresh one approved branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B scripts/delivery_queue.py --apply
