@@ -4,6 +4,8 @@ A reusable, stack-neutral engineering workflow for taking software from a stakeh
 
 This source snapshot excludes development records, CI archives and prior Git history. Historical work item IDs describe feature origins. Start new project records using the [records guide](records/README.md).
 
+New toolkit development takes place in [Software-development-Workflow-Public](https://github.com/mlauritsen/Software-development-Workflow-Public). Start with the [public backlog](https://github.com/mlauritsen/Software-development-Workflow-Public/issues) and [contribution guide](CONTRIBUTING.md).
+
 ## Start here
 
 For end-to-end delivery, say **“Use $software-development-workflow to build [software]”** or **“Use $software-development-workflow to deliver [capability] in this project.”** The [hands-off delivery guide](docs/14-hands-off-delivery.md) covers stakeholder intake, automatic role dispatch, and repository handoff.

@@ -97,6 +97,8 @@ jobs:
         run: python -B scripts/workflow_status.py . >> "$GITHUB_STEP_SUMMARY"
 
   work-item-commits:
+    outputs:
+      links: ${{ steps.issues.outputs.links }}
     if: github.event.deleted != true
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -105,6 +107,10 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Collect issue references for the reviewed branch
+        if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+        id: issues
+        run: python3 -I -B scripts/issue_links.py >> "$GITHUB_OUTPUT"
       - name: Validate introduced commits against their own trees
         shell: pwsh
         env:
@@ -261,6 +267,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          ISSUE_LINKS: ${{ needs.work-item-commits.outputs.links }}
         shell: bash
         run: |
           set -euo pipefail
@@ -280,14 +287,22 @@ jobs:
           [[ "$current" == "$GITHUB_SHA" ]]
           [[ "$(gh api "repos/$GH_REPO/branches/main" --jq .protected)" == true ]]
           [[ "$(gh api "repos/$GH_REPO/compare/main...$GITHUB_SHA" --jq .status)" == ahead ]]
+          body="Push checks passed for $GITHUB_SHA. Human approval required."
+          if [[ -n "$ISSUE_LINKS" ]]; then
+            body+=$'\n\n'"$ISSUE_LINKS"
+          fi
           number=$(gh pr list --base main --head "$GITHUB_REF_NAME" --state open --json number --jq '.[0].number // empty')
           if [[ -z "$number" ]]; then
             number=$(gh api "repos/$GH_REPO/pulls" -f base=main -f head="$GITHUB_REF_NAME" \
-              -f title="Review $GITHUB_REF_NAME" -f body="Push checks passed for $GITHUB_SHA. Human approval required." --jq .number)
+              -f title="Review $GITHUB_REF_NAME" -f body="$body" --jq .number)
           fi
           pr=$(gh api "repos/$GH_REPO/pulls/$number")
           jq -e --arg sha "$GITHUB_SHA" --arg repo "$GH_REPO" \
             '.user.login == "github-actions[bot]" and .head.repo.full_name == $repo and
              .head.sha == $sha and .base.ref == "main" and .draft == false' <<< "$pr"
+          if [[ "$(jq -r .body <<< "$pr")" != "$body" ]]; then
+            # Refresh only the bot-managed summary. Put human review notes in comments.
+            gh api --method PATCH "repos/$GH_REPO/pulls/$number" -f body="$body" --silent
+          fi
           gh api "repos/$GH_REPO/pulls/$number/requested_reviewers" -f 'reviewers[]=mlauritsen' --silent
           gh pr merge "$number" --auto --merge --match-head-commit "$GITHUB_SHA"
