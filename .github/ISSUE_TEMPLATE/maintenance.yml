@@ -1,6 +1,7 @@
 name: Maintenance
 description: Propose a maintenance work item for the toolkit
 labels: ["needs triage", "maintenance"]
+projects: ["mlauritsen/1"]
 body:
   - type: markdown
     attributes:

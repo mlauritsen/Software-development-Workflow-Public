@@ -13,3 +13,9 @@ End the commit summary with `[refs #42]` for partial work or `[done #42]` to clo
 For owner pushes on feat/ and fix/ branches, the bot refreshes the PR description after successful checks. Keep human notes in comments. For manual PRs, add the issue links yourself.
 
 Review the PR links before approving. Reopen any incorrectly closed issue and document the correction. Merge approval never grants release authority. Adopting projects can still use local records offline.
+
+## Delivery board
+
+The [delivery board](https://github.com/users/mlauritsen/projects/1) tracks Todo, In Progress and Done. Project access is separate from public repository access. Issue forms request automatic addition for reporters with project write access. For outside reports, triage the issue and add it using the Projects sidebar. To automate outside intake, enable the project's Auto-add to project workflow for this repository with filter <code>is:issue is:open</code>.
+
+Move accepted work to In Progress when starting. Check the linked PR and let issue closure update the board. Moving an issue manually to Done may close it. Reopen prematurely closed work and restore its correct status.

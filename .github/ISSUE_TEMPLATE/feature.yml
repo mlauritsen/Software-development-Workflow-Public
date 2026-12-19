@@ -1,6 +1,7 @@
 name: Feature
 description: Propose a feature work item for the toolkit
 labels: ["needs triage", "enhancement"]
+projects: ["mlauritsen/1"]
 body:
   - type: markdown
     attributes:
