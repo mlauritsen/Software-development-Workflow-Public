@@ -19,6 +19,32 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT)
 
 
+def vendor_inventory(archive):
+    prefix = "third_party/pstack/"
+    lock = json.loads(archive.read("third_party/pstack.lock.json"))
+    revision = lock["revision"]
+    notices = archive.read("THIRD_PARTY_NOTICES.md").decode()
+    if (lock["repository"] != "https://github.com/cursor/plugins"
+            or lock["sourceDirectory"] != "pstack" or lock["license"] != "MIT"
+            or not re.fullmatch("[a-f0-9]{40}", revision)
+            or f'{lock["repository"]}/tree/{revision}/pstack' not in notices):
+        raise ValueError("Review pstack provenance and notices")
+    expected = {prefix + row["path"]: row["sha256"].lower() for row in lock["files"]}
+    actual = [name for name in archive.namelist() if name.startswith("third_party/")
+              and not name.endswith("/") and name != "third_party/pstack.lock.json"]
+    if (prefix + "LICENSE" not in expected or len(expected) != len(lock["files"])
+            or sorted(actual) != sorted(expected)):
+        raise ValueError("Unaccounted vendor files or missing license")
+    for path, digest in expected.items():
+        if hashlib.sha256(archive.read(path)).hexdigest() != digest:
+            raise ValueError("Vendored file differs from lock")
+    license_text = archive.read(prefix + "LICENSE").decode()
+    if "MIT License" not in license_text or "Copyright (c) 2026 Lauren Tan" not in license_text:
+        raise ValueError("Review upstream attribution")
+    return dict(name="pstack", revision=revision, license=lock["license"],
+                origin=lock["repository"], files=len(actual))
+
+
 def build(folder):
     revision = git("rev-parse", "HEAD").decode().strip()
     version = json.loads(git("show", revision + ":workflow-package.json"))["version"]
@@ -31,6 +57,8 @@ def build(folder):
     if digest.exists():
         raise FileExistsError(digest)
     data = git("archive", "--format=zip", revision, "--", *FILES)
+    with ZipFile(io.BytesIO(data)) as package:
+        vendor = vendor_inventory(package)
     with target.open("xb") as output:
         output.write(data)
     with digest.open("x", encoding="ascii") as output:
