@@ -30,7 +30,7 @@ class Package(unittest.TestCase):
             subprocess.run([*cmd, digest], check=True)
             self.assertFalse((dest / "records").exists())
             self.assertTrue((dest / "CHANGELOG.md").is_file())
-            for notice in ("LICENSE", "third_party/pstack/LICENSE"):
+            for notice in ("LICENSE", "THIRD_PARTY_NOTICES.md", "third_party/pstack/LICENSE"):
                 with self.subTest(notice=notice):
                     self.assertEqual((dest / notice).read_bytes(), (ROOT / notice).read_bytes())
             subprocess.run(["pwsh", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
