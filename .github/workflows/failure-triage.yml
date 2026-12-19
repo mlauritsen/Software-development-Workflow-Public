@@ -1,0 +1,36 @@
+name: Triage failed checks
+on:
+  workflow_run:
+    workflows: [Workflow kit checks, DevSecOps, Verdict pilot]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  triage:
+    if: >-
+      github.repository == 'mlauritsen/Software-development-Workflow-Public' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.conclusion == 'failure'
+    concurrency:
+      group: toolkit-failure-triage
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+    steps:
+      - name: Read trusted triage code from main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+          sparse-checkout: scripts/failure_triage.py
+          sparse-checkout-cone-mode: false
+      - name: File redacted issues for new failures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B scripts/failure_triage.py

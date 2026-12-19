@@ -31,3 +31,13 @@ Recovery preserves failures and cancellations. Inspect the logs and rerun the af
 The [delivery board](https://github.com/users/mlauritsen/projects/1) tracks Todo, In Progress and Done. Project access is separate from public repository access. Issue forms request automatic addition for reporters with project write access. For outside reports, triage the issue and add it using the Projects sidebar. To automate outside intake, enable the project's Auto-add to project workflow for this repository with filter <code>is:issue is:open</code>.
 
 Move accepted work to In Progress when starting. Check the linked PR and let issue closure update the board. Moving an issue manually to Done may close it. Reopen prematurely closed work and restore its correct status.
+
+## Triage failed checks
+
+[Failure triage](../.github/workflows/failure-triage.yml) watches completed failures in Workflow kit checks, DevSecOps and Verdict pilot. It handles same-repository pushes, PRs, dispatches and schedules after the workflow lands on main. It ignores fork runs, cancellations, setup-only test failures and unrelated jobs. It never changes the result of the source run.
+
+The [classifier](../scripts/failure_triage.py) creates one open bot issue per recognized test suite or scan family. Multiple platforms share the first report. Review all affected jobs and split independent causes into separate work items during triage. Test issues link to the first failing attempt. Security jobs produce a generic review task even when the scanner itself fails. Investigate privately using the Actions history. Never put security diagnostics in the issue. The reporter reads job metadata only and does not collect individual alerts or nonblocking scanner output.
+
+Use the [triage queue](https://github.com/mlauritsen/Software-development-Workflow-Public/issues?q=is%3Aissue+is%3Aopen+label%3A%22needs+triage%22). Preserve the hidden first line when editing the description. Assign a WI identifier and priority after assessment. Close only after verification. Later failures can open a new report. Duplicate events predating closure are ignored.
+
+If issue creation fails, check repository Issues, labels and workflow permissions. Rerun the failed triage job. A full concurrency queue or more than 10,000 matching history entries requires manual reconciliation. To stop automatic filing, disable Triage failed checks. CI and merge requirements continue independently.
