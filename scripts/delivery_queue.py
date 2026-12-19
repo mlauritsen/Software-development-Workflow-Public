@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import sys
 import subprocess
 
 REPO = "mlauritsen/Software-development-Workflow-Public"
@@ -70,6 +71,24 @@ def snapshot():
     return select(data["data"]["repository"]["pullRequests"], branch["commit"]["sha"])
 
 
+def refresh(selected):
+    current = snapshot()
+    if not current or any(current[k] != selected[k] for k in
+                          ("number", "baseRefOid", "headRefOid", "headRefName")):
+        raise RuntimeError("Queue changed. Wait for the next pass.")
+    number = int(current["number"])
+    api(f"repos/{REPO}/pulls/{number}/update-branch", "--method", "PUT",
+        "-f", "expected_head_sha=" + current["headRefOid"])
+    print(f"Requested update for PR #{number}. Check for workflow approval and fresh review.")
+
+
 if __name__ == "__main__":
+    apply = sys.argv[1:] == ["--apply"]
+    if apply and (os.getenv("GITHUB_REPOSITORY") != REPO
+                  or os.getenv("GITHUB_REF") != "refs/heads/main"
+                  or os.getenv("GITHUB_ACTIONS") != "true"):
+        raise SystemExit("Expected the public default-branch workflow")
     selected = snapshot()
+    if selected and apply:
+        refresh(selected)
     print(f"Selected PR #{selected['number']}" if selected else "No refresh selected")

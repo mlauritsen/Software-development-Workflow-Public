@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from scripts import delivery_queue as queue
 
 SHA = "a" * 40
@@ -23,6 +24,19 @@ class Queue(unittest.TestCase):
         self.assertEqual(queue.select(page(bot(1), bot(2)), BASE)["number"], 1)
         for state in ("CLEAN", "BLOCKED", "UNKNOWN", "DIRTY"):
             self.assertIsNone(queue.select(page(bot(1), dict(bot(2), mergeStateStatus=state)), BASE))
+
+    @patch.object(queue, "api")
+    @patch.object(queue, "snapshot")
+    def test_update_guard(self, snapshot, api):
+        for current in (None, bot(2), dict(bot(1), headRefOid=BASE), dict(bot(1), baseRefOid=SHA)):
+            snapshot.return_value = current
+            with self.assertRaises(RuntimeError):
+                queue.refresh(bot(1))
+        api.assert_not_called()
+        snapshot.return_value = bot(1)
+        queue.refresh(bot(1))
+        api.assert_called_once_with("repos/" + queue.REPO + "/pulls/1/update-branch",
+                                    "--method", "PUT", "-f", "expected_head_sha=" + SHA)
 
     def test_exclusions(self):
         for change in [dict(isDraft=True), dict(headRepository=None), dict(author=None),
