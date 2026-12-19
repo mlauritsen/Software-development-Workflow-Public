@@ -14,6 +14,12 @@ For owner pushes on feat/ and fix/ branches, the bot refreshes the PR descriptio
 
 Review the PR links before approving. Reopen any incorrectly closed issue and document the correction. Merge approval never grants release authority. Adopting projects can still use local records offline.
 
+## Recover missed closures
+
+The owner review signal has no write permissions and reads no source. It wakes the main-branch reconciler. A six-hour schedule covers late merges and missed events. Run **Reconcile bot merges** on main to check immediately. It examines the last seven days of two-parent bot PR merges carrying this policy. The second parent must match the reviewed head.
+
+For a missed closure, check the work item label, title prefix, commit marker and PR description. Reopened issues and histories with 100 or more events require manual triage. Reopen any incorrectly closed issue. No automatic closure grants release approval.
+
 ## Delivery board
 
 The [delivery board](https://github.com/users/mlauritsen/projects/1) tracks Todo, In Progress and Done. Project access is separate from public repository access. Issue forms request automatic addition for reporters with project write access. For outside reports, triage the issue and add it using the Projects sidebar. To automate outside intake, enable the project's Auto-add to project workflow for this repository with filter <code>is:issue is:open</code>.
