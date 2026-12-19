@@ -6,6 +6,14 @@ class Audit(unittest.TestCase):
     def test_unavailable(self):
         self.assertEqual(set(audit({"name": "main"}, lambda _: None).values()), {"unavailable"})
 
+    def test_free(self):
+        from scripts.audit_repository import compatibility
+        controls = dict.fromkeys(["protected", "main rules", "bot PR", "auto merge"], "pass")
+        for visibility in ("public", "private", None):
+            report = compatibility(lambda _: {"visibility": visibility}, controls)
+            self.assertEqual(report["Free branch enforcement"] == "pass", visibility == "public")
+            self.assertNotEqual(report["code scanning API"], "pass")
+
     def test_identity(self):
         plan = dict(conditions={}, target="branch", enforcement="active", bypass_actors=[],
                     rules=[dict(type="required_status_checks", parameters=dict(

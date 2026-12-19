@@ -61,13 +61,32 @@ def audit(plan, get=read):
     return result
 
 
+def compatibility(get, result):
+    repo = get("") or {}
+    protection = all(result[k] == "pass" for k in ("protected", "main rules"))
+    return {
+        "Free branch enforcement": "pass" if repo.get("visibility") == "public" and protection
+        else "unverified - pause merging until protected review and CI are enforced",
+        "automated delivery": "pass" if protection and result["bot PR"] == result["auto merge"] == "pass"
+        else "unavailable - require a human merge behind verified rules and independent approval",
+        "secret scanning": "pass" if (repo.get("security_and_analysis") or {}).get(
+            "secret_scanning", {}).get("status") == "enabled"
+        else "unverified - retain DevSecOps secret checks and inspect repository settings",
+        "code scanning API": "pass" if isinstance(get("/code-scanning/alerts?per_page=1"), list)
+        else "unavailable - retain static analysis and inspect scanning setup and token scope",
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args()
+    parser.add_argument("--free", action="store_true")
+    args = parser.parse_args()
     plan = json.loads(subprocess.check_output(["pwsh", "-NoProfile", "-File",
         Path(__file__).with_name("Set-WorkflowBranchProtection.ps1"),
         "-Action", "Plan", "-Repository", REPO]))
     result = audit(plan)
+    if args.free:
+        result.update(compatibility(read, result))
     print(json.dumps(result, indent=2))
     return int(any(v != "pass" for v in result.values()))
 
