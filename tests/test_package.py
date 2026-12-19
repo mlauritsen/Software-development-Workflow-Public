@@ -18,6 +18,16 @@ class Package(unittest.TestCase):
             subprocess.run([sys.executable, CLI, "build", folder], check=True)
             archive, = folder.glob("*.zip")
             digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+            report = json.loads(archive.with_suffix(".cdx.json").read_bytes())
+            component = report["metadata"]["component"]
+            self.assertEqual(component["hashes"][0]["content"], digest)
+            self.assertEqual(component["bom-ref"], subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip())
+            lock = json.loads((ROOT / "third_party/pstack.lock.json").read_bytes())
+            vendor, robot = report["components"]
+            self.assertEqual(vendor["version"], lock["revision"])
+            self.assertEqual(vendor["licenses"][0]["license"]["id"], lock["license"])
+            self.assertEqual(robot["name"], "robotframework")
             dest = folder / "kit"
             cmd = [sys.executable, CLI, "install", archive, dest]
 
@@ -30,7 +40,7 @@ class Package(unittest.TestCase):
             subprocess.run([*cmd, digest], check=True)
             self.assertFalse((dest / "records").exists())
             self.assertTrue((dest / "CHANGELOG.md").is_file())
-            for notice in ("LICENSE", "third_party/pstack/LICENSE"):
+            for notice in ("LICENSE", "THIRD_PARTY_NOTICES.md", "third_party/pstack/LICENSE"):
                 with self.subTest(notice=notice):
                     self.assertEqual((dest / notice).read_bytes(), (ROOT / notice).read_bytes())
             subprocess.run(["pwsh", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
