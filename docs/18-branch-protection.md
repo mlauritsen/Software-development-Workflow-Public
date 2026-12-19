@@ -1,5 +1,11 @@
 # Protection for main
 
+## CI resource policy
+
+Validate commit ownership before allocating the Windows and Linux matrices. Failed ownership checks block the merge. Security runs independently. Retain the full matrix for all paths, including documentation that participates in toolkit packaging and fingerprinting. Push results cannot substitute for the PR merge tree or the actual merge commit. Reuse pip downloads only, never a passing verdict.
+
+New runs supersede older checks on the same review ref. Keep main, manual runs and retries isolated. Keep transient verification reports for 14 days, the checkpoint for one day and the candidate package under the repository retention policy. Preserve any evidence needed for longer-term audits separately.
+
 ## Local guard
 
 Run `./scripts/Install-CommitPolicy.ps1` from this toolkit checkout to install the managed commit and pre-push hooks. Other projects can explicitly select `-ProtectMain` with their project root and check script. A pre-existing custom hook requires manual integration. The guard rejects an entire push when any destination is `refs/heads/main`, including deletion. Use a review branch instead.

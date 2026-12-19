@@ -1,9 +1,14 @@
 name: Workflow kit checks
+run-name: ${{ inputs.merge_sha && format('Verify merge {0}', inputs.merge_sha) || github.event.pull_request.title || github.event.head_commit.message || github.workflow }}
 
 on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      merge_sha:
+        description: Reserved for bot reconciliation of merged revisions
+        type: string
 
 # Review updates supersede older checks on the same ref. Keep every other run independent.
 concurrency:
@@ -27,10 +32,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && inputs.merge_sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements-robot.txt
       - name: Retrieve synthetic Windows checkpoint
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -63,6 +71,7 @@ jobs:
           name: stock-ledger
           path: .workflow-evidence/stock/
           if-no-files-found: warn
+          retention-days: 14
       - name: Prepare reviewed template replacements on dependency drift
         if: always()
         id: pins
@@ -75,6 +84,7 @@ jobs:
           name: template-pins
           path: ${{ runner.temp }}/template-pins/
           if-no-files-found: ignore
+          retention-days: 14
       - name: Exercise generated pipelines with real toolchains
         run: python -B tests/stack_smoke.py
       - name: Preserve project smoke reports
@@ -84,6 +94,7 @@ jobs:
           name: stack-smoke
           path: .workflow-evidence/stack-smoke/
           if-no-files-found: warn
+          retention-days: 14
       - name: Build versioned installation candidate
         run: python -B scripts/package_workflow.py build "$RUNNER_TEMP/kit"
       - name: Retain toolkit candidate and checksum
@@ -105,6 +116,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && inputs.merge_sha || github.sha }}
           persist-credentials: false
           fetch-depth: 0
       - name: Collect issue references for the reviewed branch
@@ -114,19 +126,21 @@ jobs:
       - name: Validate introduced commits against their own trees
         shell: pwsh
         env:
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && inputs.merge_sha || github.sha }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '0000000000000000000000000000000000000000' }}
         run: |
           $options = @{ Head = $env:HEAD_SHA; Base = $env:BASE_SHA }
           ./scripts/Test-WorkItemCommit.ps1 @options | Format-Table -AutoSize
 
   workflow-integrity:
+    needs: work-item-commits
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && inputs.merge_sha || github.sha }}
           persist-credentials: false
       - name: Validate workflow files and Markdown links
         shell: powershell
@@ -143,6 +157,7 @@ jobs:
           if-no-files-found: error
 
   automation-tests:
+    needs: work-item-commits
     name: automation (${{ matrix.os }}, ${{ matrix.shell }})
     runs-on: ${{ matrix.os }}
     defaults:
@@ -163,6 +178,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && inputs.merge_sha || github.sha }}
           persist-credentials: false
       - name: Verify the kit and record evidence
         run: ./scripts/Invoke-Verification.ps1 -ReportPath .workflow-evidence/verification.json
@@ -178,9 +194,10 @@ jobs:
           path: .workflow-evidence/verification.json
           include-hidden-files: true
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 14
 
   robot-acceptance:
+    needs: work-item-commits
     name: robot (${{ matrix.os }}, ${{ matrix.shell }})
     runs-on: ${{ matrix.os }}
     defaults:
@@ -201,6 +218,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && inputs.merge_sha || github.sha }}
           persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -220,9 +238,10 @@ jobs:
           path: .workflow-evidence/robot/
           include-hidden-files: true
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 14
 
   quality:
+    needs: work-item-commits
     name: quality (${{ matrix.check }})
     runs-on: windows-latest
     timeout-minutes: 10
@@ -233,6 +252,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && inputs.merge_sha || github.sha }}
           persist-credentials: false
       - name: Verify and extract pinned tools
         shell: powershell
@@ -248,7 +268,7 @@ jobs:
           path: .workflow-evidence/quality/
           include-hidden-files: true
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 14
 
   request-review:
     needs: [workflow-status, work-item-commits, workflow-integrity, automation-tests, robot-acceptance, quality]

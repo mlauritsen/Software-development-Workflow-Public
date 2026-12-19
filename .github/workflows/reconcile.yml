@@ -1,0 +1,62 @@
+name: Reconcile bot merges
+on:
+  workflow_run:
+    workflows: [Owner review signal]
+    types: [completed]
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: reconcile-public-main
+  cancel-in-progress: false
+
+jobs:
+  issues:
+    if: >-
+      github.repository == 'mlauritsen/Software-development-Workflow-Public' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Reconcile issue state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/reconcile_merges.py
+
+  checks:
+    if: >-
+      github.repository == 'mlauritsen/Software-development-Workflow-Public' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Dispatch missing main verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/reconcile_merges.py --checks
