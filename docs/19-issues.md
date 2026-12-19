@@ -26,7 +26,11 @@ A separate job with Actions write access checks for both push runs on each verif
 
 Recovery preserves failures and cancellations. Inspect the logs and rerun the affected jobs on GitHub. If a merge was missed, use **Reconcile bot merges** within seven days. Reconciliation requires no project token or personal secret.
 
+Reconciliation reports open completion markers with conflicting metadata, reopened or truncated histories and unconfirmed closures in the Actions summary. Inspect warnings before changing any issue. Explicit reopenings remain under human control.
+
 ## Delivery board
+
+Run `python scripts/delivery_status.py` locally with GitHub CLI read access to the owner's project. Exit 1 reports missing items, missing statuses and inconsistencies between public issue state and board columns. An incomplete project listing or access error stops the audit. After a merge, check reconciliation warnings first and allow the board automation to catch up before correcting status. Keep project credentials and board reports out of public Actions.
 
 The [delivery board](https://github.com/users/mlauritsen/projects/1) tracks Todo, In Progress and Done. Project access is separate from public repository access. Issue forms request automatic addition for reporters with project write access. For outside reports, triage the issue and add it using the Projects sidebar. To automate outside intake, enable the project's Auto-add to project workflow for this repository with filter <code>is:issue is:open</code>.
 

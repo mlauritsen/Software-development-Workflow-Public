@@ -34,6 +34,20 @@ class Merges(unittest.TestCase):
             self.assertIn(expected, source)
         self.assertEqual(source.count("needs.signal.outputs.ready == 'true'"), 2)
 
+    @patch.object(merge, "stale")
+    @patch.object(merge, "api")
+    def test_report_stale(self, api, stale):
+        issue = dict(state="open", title="WI-128 Example", labels=[dict(name="work item")])
+        for body, extra in [("", []), ("WI-128 Closes #41", [[dict(event="reopened")]]),
+                            ("WI-128 Closes #41", [[], dict(state="open")])]:
+            stale.reset_mock()
+            api.reset_mock()
+            api.side_effect = [issue] + extra
+            merge.close_completed(dict(body=body, number=45), ["fix(WI-128): example [done #41]"])
+            self.assertEqual(stale.call_args.args[0], "41")
+            if len(extra) < 2:
+                self.assertTrue(all(len(c.args) == 1 for c in api.call_args_list))
+
     def test_merge_identity(self):
         repo = {"full_name": merge.REPO}
         pr = dict(merged=True, merge_commit_sha="merge", base=dict(ref="main", repo=repo),
@@ -45,7 +59,8 @@ class Merges(unittest.TestCase):
             self.assertFalse(merge.eligible(pr | change, "merge", "tip"))
 
     @patch.object(merge, "api")
-    def test_close_only_completed(self, api):
+    @patch.object(merge, "stale")
+    def test_close_only_completed(self, stale, api):
         pr = {"body": "Verified\n\nWI-125 Closes #29, WI-101 refs #8", "number": 31}
         issue = dict(state="open", title="WI-125 Verify", labels=[dict(name="work item")])
         subjects = ["ci(WI-125): complete [done #29]", "ci(WI-101): partial [refs #8]",
@@ -57,7 +72,8 @@ class Merges(unittest.TestCase):
             (issue | dict(labels=[]), [], False),
         ]:
             api.reset_mock()
-            api.side_effect = [record, events, None]
+            api.side_effect = lambda path, *args: ({"state": "closed"} if args or path == "issues/10"
+                                                    else events if "/events?" in path else record)
             merge.close_completed(pr, subjects)
             writes = [c.args for c in api.call_args_list if len(c.args) > 1]
             self.assertEqual(writes, [("issues/29", {"state": "closed", "state_reason": "completed"},

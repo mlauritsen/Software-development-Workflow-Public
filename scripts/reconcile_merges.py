@@ -54,24 +54,39 @@ def merged_signal(head, pause=time.sleep):
     return False
 
 
+def stale(number, reason):
+    # Only fixed reasons and validated numeric IDs reach the public log.
+    print(f"::warning::Issue #{number} needs triage - {reason}")
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as output:
+            print(f"- Issue #{number} needs triage - {reason}", file=output)
+
+
 def close_completed(pr, subjects):
     # Require both the reviewed commit marker and the bot's exact closing line.
     body = set((pr["body"] or "").splitlines()[-1].split(", ")) if pr["body"] else set()
     for link in links(subjects):
-        if link not in body or " Closes #" not in link:
+        if " Closes #" not in link:
             continue
         wi, number = link.split(" Closes #")
         path = f"issues/{number}"
         issue = api(path)
-        if (issue["state"] != "open" or "pull_request" in issue
+        if issue["state"] != "open":
+            continue
+        if (link not in body or "pull_request" in issue
                 or not issue["title"].startswith(wi + " ")
                 or "work item" not in {label["name"] for label in issue["labels"]}):
+            stale(number, "merged completion marker and issue or PR metadata disagree")
             continue
         # Reopening is a human override. Never guess if the history is truncated.
         events = api(path + "/events?per_page=100")
         if len(events) >= 100 or any(e["event"] == "reopened" for e in events):
+            stale(number, "reopened or incomplete history, left open")
             continue
-        api(path, {"state": "closed", "state_reason": "completed"}, "PATCH")
+        result = api(path, {"state": "closed", "state_reason": "completed"}, "PATCH")
+        if not result or result.get("state") != "closed":
+            stale(number, "closure was not confirmed")
+            continue
         print(f"Closed {wi} #{number} via PR #{pr['number']}")
 
 
