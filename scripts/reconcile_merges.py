@@ -1,6 +1,8 @@
 """Reconcile reviewed main merges. Never load code from a PR or artifact."""
 import json
 import os
+import re
+import time
 import subprocess
 import sys
 
@@ -28,6 +30,28 @@ def eligible(pr, sha, head):
             and pr["base"]["ref"] == "main" and pr["base"]["repo"]["full_name"] == REPO
             and pr["head"]["sha"] == head and pr["head"]["repo"]["full_name"] == REPO
             and pr["user"]["login"] == BOT and pr["merged_by"]["login"] in (BOT, OWNER))
+
+
+def merged_signal(head, pause=time.sleep):
+    """Wait briefly for native auto-merge after a successful review or PR check."""
+    if not re.fullmatch("[0-9a-f]{40}", head):
+        return False
+    for item in api(f"commits/{head}/pulls"):
+        if item["user"]["login"] != BOT or item["base"]["ref"] != "main":
+            continue
+        for attempt in range(5):
+            if attempt:
+                pause(10)
+            pr = api(f"pulls/{int(item['number'])}")
+            if pr["head"]["sha"] != head or not pr["head"]["repo"]:
+                break
+            if pr["merged"]:
+                if eligible(pr, pr["merge_commit_sha"], head):
+                    return True
+                break
+            if not pr.get("auto_merge") or pr["state"] != "open":
+                break
+    return False
 
 
 def close_completed(pr, subjects):
@@ -90,6 +114,12 @@ def merges():
 if __name__ == "__main__":
     if os.environ["GITHUB_REPOSITORY"] != REPO or os.environ["GITHUB_REF"] != "refs/heads/main":
         raise SystemExit("Expected the public toolkit on main")
+    if sys.argv[1:] == ["--signal"]:
+        ready = (os.environ["GITHUB_EVENT_NAME"] != "workflow_run"
+                 or merged_signal(os.environ["SIGNAL_HEAD"]))
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf8") as output:
+            print("ready=" + str(ready).lower(), file=output)
+        sys.exit(0)
     for pr, base, head in merges():
         if sys.argv[1:] == ["--checks"]:
             dispatch_missing(pr["merge_commit_sha"])

@@ -8,6 +8,32 @@ import reconcile_merges as merge
 
 
 class Merges(unittest.TestCase):
+    @patch.object(merge, "api")
+    def test_late_merge(self, api):
+        head = "a" * 40
+        repo = {"full_name": merge.REPO}
+        pr = dict(number=42, merged=False, state="open", auto_merge={"enabled": True},
+                  head=dict(sha=head, repo=repo), base=dict(ref="main", repo=repo),
+                  user=dict(login=merge.BOT))
+        merged = dict(pr, merged=True, merged_by=dict(login=merge.BOT), merge_commit_sha="b" * 40)
+        waits = []
+        api.side_effect = [[pr], pr, merged]
+        self.assertTrue(merge.merged_signal(head, waits.append))
+        self.assertEqual(waits, [10])
+        api.side_effect = [[pr], dict(merged, head=dict(sha="other", repo=repo))]
+        self.assertFalse(merge.merged_signal(head))
+        api.side_effect = [[pr]] + [pr] * 5
+        self.assertFalse(merge.merged_signal(head, waits.append))
+        self.assertFalse(merge.merged_signal("../main"))
+
+    def test_event_policy(self):
+        source = (Path(__file__).resolve().parents[1] / ".github/workflows/reconcile.yml").read_text()
+        for expected in ("push:\n    branches: [main]", "types: [closed]",
+                         "github.event.pull_request.merged == true", "17 */6 * * *",
+                         "workflow_dispatch:", "github.event.workflow_run.event == 'pull_request'"):
+            self.assertIn(expected, source)
+        self.assertEqual(source.count("needs.signal.outputs.ready == 'true'"), 2)
+
     def test_merge_identity(self):
         repo = {"full_name": merge.REPO}
         pr = dict(merged=True, merge_commit_sha="merge", base=dict(ref="main", repo=repo),

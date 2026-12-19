@@ -16,7 +16,7 @@ Review the PR links before approving. Reopen any incorrectly closed issue and do
 
 ## Recover missed closures
 
-The owner review signal has no write permissions and reads no source. It wakes the main-branch reconciler. A six-hour schedule covers late merges and missed events. Run **Reconcile bot merges** on main to check immediately. It examines the last seven days of two-parent bot PR merges carrying this policy. The second parent must match the reviewed head.
+Pushes to main and merged PR closures wake reconciliation. When bot events are suppressed, successful owner review signals and PR checks also look for a matching merged bot head for up to 40 seconds. The read-only signal job cannot close issues. Both write jobs fetch trusted main again and validate merge parents independently. A six-hour schedule covers late merges and missed events. Run **Reconcile bot merges** on main to check immediately. It examines the last seven days of two-parent bot PR merges carrying this policy. The second parent must match the reviewed head.
 
 For a missed closure, check the work item label, title prefix, commit marker and PR description. Reopened issues and histories with 100 or more events require manual triage. Reopen any incorrectly closed issue. No automatic closure grants release approval.
 
