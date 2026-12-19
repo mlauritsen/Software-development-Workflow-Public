@@ -1,0 +1,20 @@
+name: Maintenance
+description: Propose a maintenance work item for the toolkit
+labels: ["needs triage", "maintenance"]
+body:
+  - type: markdown
+    attributes:
+      value: Search existing issues first. Omit personal information, credentials and sensitive vulnerability details.
+  - type: textarea
+    id: scope
+    attributes:
+      label: What should change and what must remain compatible?
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Describe a concrete test and the expected result.
+    validations:
+      required: true
