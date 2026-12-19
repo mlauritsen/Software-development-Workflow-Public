@@ -37,6 +37,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
+          cache: pip
+          cache-dependency-path: requirements-robot.txt
       - name: Retrieve synthetic Windows checkpoint
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -69,6 +71,7 @@ jobs:
           name: stock-ledger
           path: .workflow-evidence/stock/
           if-no-files-found: warn
+          retention-days: 14
       - name: Prepare reviewed template replacements on dependency drift
         if: always()
         id: pins
@@ -81,6 +84,7 @@ jobs:
           name: template-pins
           path: ${{ runner.temp }}/template-pins/
           if-no-files-found: ignore
+          retention-days: 14
       - name: Exercise generated pipelines with real toolchains
         run: python -B tests/stack_smoke.py
       - name: Preserve project smoke reports
@@ -90,6 +94,7 @@ jobs:
           name: stack-smoke
           path: .workflow-evidence/stack-smoke/
           if-no-files-found: warn
+          retention-days: 14
       - name: Build versioned installation candidate
         run: python -B scripts/package_workflow.py build "$RUNNER_TEMP/kit"
       - name: Retain toolkit candidate and checksum
@@ -128,6 +133,7 @@ jobs:
           ./scripts/Test-WorkItemCommit.ps1 @options | Format-Table -AutoSize
 
   workflow-integrity:
+    needs: work-item-commits
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -151,6 +157,7 @@ jobs:
           if-no-files-found: error
 
   automation-tests:
+    needs: work-item-commits
     name: automation (${{ matrix.os }}, ${{ matrix.shell }})
     runs-on: ${{ matrix.os }}
     defaults:
@@ -187,9 +194,10 @@ jobs:
           path: .workflow-evidence/verification.json
           include-hidden-files: true
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 14
 
   robot-acceptance:
+    needs: work-item-commits
     name: robot (${{ matrix.os }}, ${{ matrix.shell }})
     runs-on: ${{ matrix.os }}
     defaults:
@@ -230,9 +238,10 @@ jobs:
           path: .workflow-evidence/robot/
           include-hidden-files: true
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 14
 
   quality:
+    needs: work-item-commits
     name: quality (${{ matrix.check }})
     runs-on: windows-latest
     timeout-minutes: 10
@@ -259,7 +268,7 @@ jobs:
           path: .workflow-evidence/quality/
           include-hidden-files: true
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 14
 
   request-review:
     needs: [workflow-status, work-item-commits, workflow-integrity, automation-tests, robot-acceptance, quality]
