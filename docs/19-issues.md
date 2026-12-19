@@ -20,6 +20,12 @@ The owner review signal has no write permissions and reads no source. It wakes t
 
 For a missed closure, check the work item label, title prefix, commit marker and PR description. Reopened issues and histories with 100 or more events require manual triage. Reopen any incorrectly closed issue. No automatic closure grants release approval.
 
+## Recover missed CI
+
+A separate job with Actions write access checks for both push runs on each verified merge. It dispatches only missing workflows on main. Each dispatch is named **Verify merge** followed by the tested commit. A delayed run can use a newer main workflow definition. Use its title and evidence for the tested revision. Only the bot on main can select a historical checkout. Leave the reserved input blank for normal manual runs.
+
+Recovery preserves failures and cancellations. Inspect the logs and rerun the affected jobs on GitHub. If a merge was missed, use **Reconcile bot merges** within seven days. Reconciliation requires no project token or personal secret.
+
 ## Delivery board
 
 The [delivery board](https://github.com/users/mlauritsen/projects/1) tracks Todo, In Progress and Done. Project access is separate from public repository access. Issue forms request automatic addition for reporters with project write access. For outside reports, triage the issue and add it using the Projects sidebar. To automate outside intake, enable the project's Auto-add to project workflow for this repository with filter <code>is:issue is:open</code>.

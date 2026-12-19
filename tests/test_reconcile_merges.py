@@ -36,3 +36,20 @@ class Merges(unittest.TestCase):
             writes = [c.args for c in api.call_args_list if len(c.args) > 1]
             self.assertEqual(writes, [("issues/29", {"state": "closed", "state_reason": "completed"},
                                        "PATCH")] if expected else [])
+
+    @patch.object(merge, "api")
+    def test_dispatch_only_missing_workflow(self, api):
+        sha = "a" * 40
+        api.side_effect = [{"total_count": 1}, {"total_count": 0},
+                           {"total_count": 0, "workflow_runs": []}, None]
+        merge.dispatch_missing(sha)
+        api.assert_called_with("actions/workflows/devsecops.yml/dispatches",
+                               {"ref": "main", "inputs": {"merge_sha": sha}}, "POST")
+
+    @patch.object(merge, "api")
+    def test_do_not_repeat_historical_dispatch(self, api):
+        sha = "b" * 40
+        seen = {"display_title": f"Verify merge {sha}", "head_sha": "c" * 40, "conclusion": "failure"}
+        api.side_effect = [{"total_count": 0}, {"total_count": 1, "workflow_runs": [seen]}] * 2
+        merge.dispatch_missing(sha)
+        self.assertTrue(all(len(call.args) == 1 for call in api.call_args_list))

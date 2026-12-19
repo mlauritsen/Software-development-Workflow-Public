@@ -2,6 +2,7 @@
 import json
 import os
 import subprocess
+import sys
 
 from issue_links import links
 
@@ -50,6 +51,27 @@ def close_completed(pr, subjects):
         print(f"Closed {wi} #{number} via PR #{pr['number']}")
 
 
+def dispatch_missing(sha):
+    for workflow in ("workflow-checks.yml", "devsecops.yml"):
+        path = f"actions/workflows/{workflow}"
+        # A failed or running check is still a run. Do not hide failures by retrying.
+        pushed = api(f"{path}/runs?event=push&branch=main&head_sha={sha}&per_page=1")
+        if pushed["total_count"]:
+            continue
+        # A later merge may already have advanced main. Identify dispatches by
+        # their tested revision, not the workflow definition's head SHA.
+        page = 1
+        while True:
+            runs = api(f"{path}/runs?event=workflow_dispatch&branch=main&per_page=100&page={page}")
+            if any(run["display_title"] == f"Verify merge {sha}" for run in runs["workflow_runs"]):
+                break
+            if page * 100 >= runs["total_count"]:
+                api(path + "/dispatches", {"ref": "main", "inputs": {"merge_sha": sha}}, "POST")
+                print(f"Dispatched {workflow} for {sha}")
+                break
+            page += 1
+
+
 def merges():
     # Bound automatic recovery to recent merges made with this policy installed.
     rows = git("log", "--first-parent", "--merges", "--since=7 days ago", "--format=%H %P", "HEAD")
@@ -69,5 +91,8 @@ if __name__ == "__main__":
     if os.environ["GITHUB_REPOSITORY"] != REPO or os.environ["GITHUB_REF"] != "refs/heads/main":
         raise SystemExit("Expected the public toolkit on main")
     for pr, base, head in merges():
+        if sys.argv[1:] == ["--checks"]:
+            dispatch_missing(pr["merge_commit_sha"])
+            continue
         subjects = git("log", "--reverse", "--no-merges", "--format=%s", f"{base}..{head}", "--")
         close_completed(pr, subjects.splitlines())

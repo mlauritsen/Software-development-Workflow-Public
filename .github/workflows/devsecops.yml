@@ -1,4 +1,5 @@
 name: DevSecOps
+run-name: ${{ inputs.merge_sha && format('Verify merge {0}', inputs.merge_sha) || github.event.pull_request.title || github.event.head_commit.message || github.workflow }}
 
 on:
   push:
@@ -6,6 +7,10 @@ on:
   schedule:
     - cron: '23 4 * * 1'
   workflow_dispatch:
+    inputs:
+      merge_sha:
+        description: Reserved for bot reconciliation of merged revisions
+        type: string
 
 # Review updates supersede older checks on the same ref. Keep every other run independent.
 concurrency:
@@ -27,28 +32,31 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && inputs.merge_sha || github.sha }}
           persist-credentials: false
           fetch-depth: 0
       - name: Scan the checked-out revision and prepare remediation records
         id: scan
         env:
           DEVSECOPS_EXCEPTION_SHA256: ${{ vars.DEVSECOPS_EXCEPTION_SHA256 }}
-        run: python3 -B templates/devsecops/scan.py --out "$RUNNER_TEMP/security"
+          TARGET_REVISION: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && inputs.merge_sha || github.sha }}
+        run: GITHUB_SHA="$TARGET_REVISION" python3 -B templates/devsecops/scan.py --out "$RUNNER_TEMP/security"
       - name: Reconcile scan against the disposable checkout
         if: always() && (steps.scan.outcome == 'success' || steps.scan.outcome == 'failure')
         shell: pwsh
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          TARGET_REVISION: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && inputs.merge_sha || github.sha }}
           SCAN_OUTCOME: ${{ steps.scan.outcome }}
         run: |
-          $result = ./scripts/Export-ScanReview.ps1 -ProjectRoot . -Revision $env:GITHUB_SHA -Event $env:GITHUB_EVENT_NAME -Ref $env:GITHUB_REF -DefaultBranch $env:DEFAULT_BRANCH -Outcome $env:SCAN_OUTCOME -Report "$env:RUNNER_TEMP/security/security-report.json"
+          $result = ./scripts/Export-ScanReview.ps1 -ProjectRoot . -Revision $env:TARGET_REVISION -Event $env:GITHUB_EVENT_NAME -Ref $env:GITHUB_REF -DefaultBranch $env:DEFAULT_BRANCH -Outcome $env:SCAN_OUTCOME -Report "$env:RUNNER_TEMP/security/security-report.json"
           $result | ConvertTo-Json | Set-Content "$env:RUNNER_TEMP/security/review.json"
-          "Remediation proposals for $env:GITHUB_SHA = $($result.changes.Count)" >> $env:GITHUB_STEP_SUMMARY
+          "Remediation proposals for $env:TARGET_REVISION = $($result.changes.Count)" >> $env:GITHUB_STEP_SUMMARY
       - name: Retain scan evidence even when checks fail
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: security-${{ github.sha }}-${{ github.run_attempt }}
+          name: security-${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && inputs.merge_sha || github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/security/
           if-no-files-found: error
           retention-days: 14

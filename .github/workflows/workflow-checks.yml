@@ -1,9 +1,14 @@
 name: Workflow kit checks
+run-name: ${{ inputs.merge_sha && format('Verify merge {0}', inputs.merge_sha) || github.event.pull_request.title || github.event.head_commit.message || github.workflow }}
 
 on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      merge_sha:
+        description: Reserved for bot reconciliation of merged revisions
+        type: string
 
 # Review updates supersede older checks on the same ref. Keep every other run independent.
 concurrency:
@@ -27,6 +32,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && inputs.merge_sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -105,6 +111,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && inputs.merge_sha || github.sha }}
           persist-credentials: false
           fetch-depth: 0
       - name: Collect issue references for the reviewed branch
@@ -114,7 +121,7 @@ jobs:
       - name: Validate introduced commits against their own trees
         shell: pwsh
         env:
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && inputs.merge_sha || github.sha }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '0000000000000000000000000000000000000000' }}
         run: |
           $options = @{ Head = $env:HEAD_SHA; Base = $env:BASE_SHA }
@@ -127,6 +134,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && inputs.merge_sha || github.sha }}
           persist-credentials: false
       - name: Validate workflow files and Markdown links
         shell: powershell
@@ -163,6 +171,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && inputs.merge_sha || github.sha }}
           persist-credentials: false
       - name: Verify the kit and record evidence
         run: ./scripts/Invoke-Verification.ps1 -ReportPath .workflow-evidence/verification.json
@@ -201,6 +210,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && inputs.merge_sha || github.sha }}
           persist-credentials: false
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -233,6 +243,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && inputs.merge_sha || github.sha }}
           persist-credentials: false
       - name: Verify and extract pinned tools
         shell: powershell
