@@ -1,5 +1,7 @@
 # Contributing
 
+Follow the [issue workflow](docs/19-issues.md) for toolkit changes.
+
 1. Identify or create a work item and its acceptance criteria. Fixes should describe reproduction and the intended behavior.
 2. Review the [delivery procedure](docs/03-delivery.md) and affected decisions.
 3. Make a focused change on a short-lived branch. Keep main releasable.
