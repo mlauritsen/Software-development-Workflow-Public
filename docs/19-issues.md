@@ -36,6 +36,12 @@ Recovery preserves failures and cancellations. Inspect the logs and rerun the af
 
 Reconciliation reports open completion markers with conflicting metadata, reopened or truncated histories and unconfirmed closures in the Actions summary. Inspect warnings before changing any issue. Explicit reopenings remain under human control.
 
+## Daily workflow health
+
+Open [Daily workflow health](https://github.com/mlauritsen/Software-development-Workflow-Public/actions/workflows/daily-health.yml) and read the run summary. Scheduled daily at 06:23 UTC, it also supports manual runs on main and local preview with `python scripts/daily_health.py` and authenticated GitHub CLI.
+
+Review blocked items by priority, failed and pending check results across open main PRs, and merged bot completion links pointing to missing, mismatched or open issues. Inspect reopenings before acting. Counts include optional checks. Unavailable sections fail the run while preserving partial results. The report never changes issues or reads the private delivery board.
+
 ## Delivery board
 
 Run `python scripts/delivery_status.py` locally with GitHub CLI read access to the owner's project. Exit 1 reports missing items, missing statuses and inconsistencies between public issue state and board columns. An incomplete project listing or access error stops the audit. After a merge, check reconciliation warnings first and allow the board automation to catch up before correcting status. Keep project credentials and board reports out of public Actions.

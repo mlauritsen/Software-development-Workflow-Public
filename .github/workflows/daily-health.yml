@@ -1,0 +1,27 @@
+name: Daily workflow health
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+jobs:
+  report:
+    if: github.repository == 'mlauritsen/Software-development-Workflow-Public' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      checks: read
+      statuses: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - name: Summarize public delivery status
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B scripts/daily_health.py >> "$GITHUB_STEP_SUMMARY"
