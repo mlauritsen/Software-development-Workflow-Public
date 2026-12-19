@@ -1,6 +1,8 @@
 """Reconcile reviewed main merges. Never load code from a PR or artifact."""
 import json
 import os
+import re
+import time
 import subprocess
 import sys
 
@@ -30,24 +32,61 @@ def eligible(pr, sha, head):
             and pr["user"]["login"] == BOT and pr["merged_by"]["login"] in (BOT, OWNER))
 
 
+def merged_signal(head, pause=time.sleep):
+    """Wait briefly for native auto-merge after a successful review or PR check."""
+    if not re.fullmatch("[0-9a-f]{40}", head):
+        return False
+    for item in api(f"commits/{head}/pulls"):
+        if item["user"]["login"] != BOT or item["base"]["ref"] != "main":
+            continue
+        for attempt in range(5):
+            if attempt:
+                pause(10)
+            pr = api(f"pulls/{int(item['number'])}")
+            if pr["head"]["sha"] != head or not pr["head"]["repo"]:
+                break
+            if pr["merged"]:
+                if eligible(pr, pr["merge_commit_sha"], head):
+                    return True
+                break
+            if not pr.get("auto_merge") or pr["state"] != "open":
+                break
+    return False
+
+
+def stale(number, reason):
+    # Only fixed reasons and validated numeric IDs reach the public log.
+    print(f"::warning::Issue #{number} needs triage - {reason}")
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as output:
+            print(f"- Issue #{number} needs triage - {reason}", file=output)
+
+
 def close_completed(pr, subjects):
     # Require both the reviewed commit marker and the bot's exact closing line.
     body = set((pr["body"] or "").splitlines()[-1].split(", ")) if pr["body"] else set()
     for link in links(subjects):
-        if link not in body or " Closes #" not in link:
+        if " Closes #" not in link:
             continue
         wi, number = link.split(" Closes #")
         path = f"issues/{number}"
         issue = api(path)
-        if (issue["state"] != "open" or "pull_request" in issue
+        if issue["state"] != "open":
+            continue
+        if (link not in body or "pull_request" in issue
                 or not issue["title"].startswith(wi + " ")
                 or "work item" not in {label["name"] for label in issue["labels"]}):
+            stale(number, "merged completion marker and issue or PR metadata disagree")
             continue
         # Reopening is a human override. Never guess if the history is truncated.
         events = api(path + "/events?per_page=100")
         if len(events) >= 100 or any(e["event"] == "reopened" for e in events):
+            stale(number, "reopened or incomplete history, left open")
             continue
-        api(path, {"state": "closed", "state_reason": "completed"}, "PATCH")
+        result = api(path, {"state": "closed", "state_reason": "completed"}, "PATCH")
+        if not result or result.get("state") != "closed":
+            stale(number, "closure was not confirmed")
+            continue
         print(f"Closed {wi} #{number} via PR #{pr['number']}")
 
 
@@ -90,6 +129,12 @@ def merges():
 if __name__ == "__main__":
     if os.environ["GITHUB_REPOSITORY"] != REPO or os.environ["GITHUB_REF"] != "refs/heads/main":
         raise SystemExit("Expected the public toolkit on main")
+    if sys.argv[1:] == ["--signal"]:
+        ready = (os.environ["GITHUB_EVENT_NAME"] != "workflow_run"
+                 or merged_signal(os.environ["SIGNAL_HEAD"]))
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf8") as output:
+            print("ready=" + str(ready).lower(), file=output)
+        sys.exit(0)
     for pr, base, head in merges():
         if sys.argv[1:] == ["--checks"]:
             dispatch_missing(pr["merge_commit_sha"])
